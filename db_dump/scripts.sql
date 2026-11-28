@@ -127,3 +127,37 @@ INSERT INTO especialidades(nombre) VALUES
 ('Medicina General'),
 ('Cardiología'),
 ('Pediatría');
+
+-- Datos de prueba (contraseñas sin hash, también documentadas en SUPUESTOS.md):
+--   admin001    / Admin123#    (Admin)
+--   medico001   / Medico123#   (Médico)
+--   medico002   / Medico123#   (Médico)
+--   paciente001 / Paciente12#  (Paciente)
+--   paciente002 / Paciente12#  (Paciente)
+
+INSERT INTO usuarios(username, password, rol_id, activo) VALUES
+('admin001', '$2y$10$S8s3hoZZpfk5G437pHc9UO2jgzkH/.l26.1SoVRydgmp67drVroby', 1, 1),
+('medico001', '$2y$10$/qVOkx0K5eQH7DUq9Gnt8.nRpsHSSwVYe.Oefr8Yg0QnRwapS5M2m', 2, 1),
+('medico002', '$2y$10$/qVOkx0K5eQH7DUq9Gnt8.nRpsHSSwVYe.Oefr8Yg0QnRwapS5M2m', 2, 1),
+('paciente001', '$2y$10$jrTFUKcAFRD7FWz4RCJPN.jns5FOyDq.gw/3HseCuoo2/R5giMmHS', 3, 1),
+('paciente002', '$2y$10$jrTFUKcAFRD7FWz4RCJPN.jns5FOyDq.gw/3HseCuoo2/R5giMmHS', 3, 1);
+
+INSERT INTO administradores(usuario_id, nombre_completo) VALUES
+(1, 'Administrador General');
+
+INSERT INTO medicos(usuario_id, especialidad_id, nombre_completo, licencia, telefono) VALUES
+(2, 2, 'Ana Lucía Mora Castro', 'MED-10001', '8888-1111'),
+(3, 3, 'Carlos Andrés Rojas Solís', 'MED-10002', '8888-2222');
+
+INSERT INTO pacientes(usuario_id, cedula, nombre_completo, fecha_nacimiento, telefono) VALUES
+(4, '701230456', 'María Fernanda Brenes Vargas', '1990-05-14', '8777-1234'),
+(5, '702340567', 'José Pablo Campos Arias', '1985-11-02', '8777-5678');
+
+-- Citas con fechas relativas al día en que se carga el script
+INSERT INTO citas(paciente_id, medico_id, fecha_hora, estado, motivo) VALUES
+(1, 1, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 7 DAY), '09:00:00'), 'Programada', 'Control general'),
+(2, 2, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 3 DAY), '10:00:00'), 'Programada', 'Revisión de presión arterial'),
+(2, 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 1 DAY), '11:00:00'), 'Programada', 'Dolor de cabeza frecuente'),
+(1, 1, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 10 DAY), '09:30:00'), 'Completada', 'Chequeo anual'),
+(2, 2, TIMESTAMP(DATE_SUB(CURDATE(), INTERVAL 5 DAY), '14:00:00'), 'Cancelada', 'Electrocardiograma'),
+(1, 2, TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL 5 DAY), '15:00:00'), 'Cancelada', NULL);
