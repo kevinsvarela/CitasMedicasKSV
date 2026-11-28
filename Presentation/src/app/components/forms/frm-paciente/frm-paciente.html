@@ -1,0 +1,76 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmPaciente" [formRoot]="frmPaciente" class="grid gap-4 py-2">
+    <mat-form-field appearance="outline" class="mb-0">
+      <mat-label>Cédula</mat-label>
+      <input matInput placeholder="Cédula o DIMEX" [formField]="frmPaciente.cedula" />
+      @if (frmPaciente.cedula().touched() && frmPaciente.cedula().invalid()) {
+        @for(error of frmPaciente.cedula().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }      
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre completo</mat-label>
+      <input matInput placeholder="Nombre del paciente" [formField]="frmPaciente.nombre_completo" />
+      @if (frmPaciente.nombre_completo().touched() && frmPaciente.nombre_completo().invalid()) {
+        @for(error of frmPaciente.nombre_completo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de nacimiento</mat-label>
+      <input matInput type="date" [formField]="frmPaciente.fecha_nacimiento" />
+      @if (frmPaciente.fecha_nacimiento().touched() && frmPaciente.fecha_nacimiento().invalid()) {
+        @for(error of frmPaciente.fecha_nacimiento().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Teléfono</mat-label>
+      <input matInput placeholder="9999-9999" [formField]="frmPaciente.telefono!" />
+      @if (frmPaciente.telefono!().touched() && frmPaciente.telefono!().invalid()) {
+        @for(error of frmPaciente.telefono!().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+    </mat-form-field>
+
+    @if (!isEditing) {
+      <mat-form-field appearance="outline">
+        <mat-label>Usuario</mat-label>
+        <input matInput placeholder="Nombre de usuario" [formField]="frmPaciente.username!" />
+        @if (frmPaciente.username!().touched() && frmPaciente.username!().invalid()) {
+          @for(error of frmPaciente.username!().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input matInput type="password" placeholder="Contraseña" [formField]="frmPaciente.password!" />
+        @if (frmPaciente.password!().touched() && frmPaciente.password!().invalid()) {
+          @for(error of frmPaciente.password!().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">{{ info ? 'Cerrar' : 'Cancelar' }}</button>
+  @if (!info) {
+    <button mat-flat-button color="primary" type="submit" form="frmPaciente" [disabled]="frmPaciente().invalid()">Guardar</button>
+  }
+</mat-dialog-actions>

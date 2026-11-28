@@ -1,0 +1,71 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { AdministradorService } from './administrador-service';
+import { AdministradorModel } from '../models/administrador-model';
+import { environment } from '../../../environments/environment';
+
+const API = environment.servidor;
+
+describe('AdministradorService', () => {
+  let service: AdministradorService;
+  let httpTesting: HttpTestingController;
+
+  const administrador: AdministradorModel = { id: 1, usuario_id: 7, nombre_completo: 'Ana Admin', username: 'admin001' };
+  const respuestaLista = { data: [administrador], pagination: { offset: 0, limit: 5, total: 1 } };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(AdministradorService);
+    httpTesting = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpTesting.verify());
+
+  it('se crea el servicio', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('no hace ninguna petición mientras no se haya llamado a filtrar()', () => {
+    TestBed.tick();
+
+    httpTesting.expectNone(() => true);
+  });
+
+  it('hace GET a /administradores/filter/0/5 con el nombre del filtro', () => {
+    service.filtrar({ nombre: 'Ana' });
+    TestBed.tick();
+
+    const req = httpTesting.expectOne((r) => r.url === `${API}/administradores/filter/0/5`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('nombre')).toBe('Ana');
+    req.flush(respuestaLista);
+  });
+
+  it('cambiarPagina() pide el offset y el límite indicados', () => {
+    service.filtrar({ nombre: '' });
+    service.cambiarPagina(10, 5);
+    TestBed.tick();
+
+    httpTesting.expectOne((r) => r.url === `${API}/administradores/filter/10/5`).flush(respuestaLista);
+  });
+
+  it('eliminar() hace DELETE a /administradores/:id', () => {
+    service.eliminar(4).subscribe();
+
+    const req = httpTesting.expectOne(`${API}/administradores/4`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ message: 'Administrativo y usuario eliminados exitosamente.' });
+  });
+
+  it('propaga el error del API al suscriptor', () => {
+    let status: number | undefined;
+    service.eliminar(1).subscribe({ error: (e) => (status = e.status) });
+
+    httpTesting.expectOne(`${API}/administradores/1`).flush('Prohibido', { status: 403, statusText: 'Forbidden' });
+
+    expect(status).toBe(403);
+  });
+});

@@ -1,0 +1,36 @@
+<div class="p-6 grid gap-6">
+  <mat-card>
+    <mat-card-header class="bg-gray-200 justify-center py-4">
+      <mat-card-title class="font-extrabold! text-[1.5rem]!">Bienvenido, {{ usuario().username }}</mat-card-title>
+      <mat-card-subtitle>{{ nombreRol() }}</mat-card-subtitle>
+    </mat-card-header>
+  </mat-card>
+
+  <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    @for (item of resumen; track item.clave) {
+      <div [class]="item.color + ' text-white rounded-lg shadow-sm p-4 flex items-center gap-3'">
+        <mat-icon>{{ item.icono }}</mat-icon>
+        <div>
+          <p class="text-sm">{{ item.titulo }}</p>
+          <p class="text-2xl font-bold">{{ totales()[item.clave] ?? '-' }}</p>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    @for (acceso of accesos(); track acceso.ruta) {
+      <a [routerLink]="acceso.ruta"
+        class="group bg-white border-2 border-gray-200 rounded-xl shadow-sm p-4 flex items-center gap-4 cursor-pointer transition hover:shadow-md hover:-translate-y-0.5 hover:border-gray-300">
+        <div [class]="acceso.color + ' text-white rounded-full w-12 h-12 flex items-center justify-center shrink-0'">
+          <mat-icon>{{ acceso.icono }}</mat-icon>
+        </div>
+        <div class="flex-1">
+          <p class="font-bold text-lg">{{ acceso.titulo }}</p>
+          <p class="text-sm text-gray-500">{{ acceso.descripcion }}</p>
+        </div>
+        <mat-icon class="text-gray-400 transition group-hover:translate-x-1">chevron_right</mat-icon>
+      </a>
+    }
+  </section>
+</div>

@@ -1,0 +1,43 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/citas
+#@token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJsb2NhbGhvc3QiLCJpYXQiOjE3Nzg0MzE2NjQsImV4cCI6MTc3ODQzMzQ2NCwic3ViIjoiNy0xMjM0LTU2NzgiLCJyb2wiOjMsIm5vbSI6Ikx1aXMgV2VzdCJ9.kPq1MSyAXEKDX9hfJRc_9SmJqexUI08fBDolaQfwH7E
+
+GET {{uri}}/paciente/1
+
+#Authorization: Bearer {{token}}
+###
+
+
+GET {{uri}}/medico/1
+
+#Authorization: Bearer {{token}}
+###
+
+POST {{uri}}
+#Authorization: Bearer {{token}}
+Content-Type: application/json
+
+ {
+    "paciente_id": 1,
+    "medico_id": 1,
+    "fecha_hora": "2026-10-15 11:00:00",
+    "motivo" : "Consulta de dolor de panza"
+  }
+###
+
+PUT {{uri}}/2
+#Authorization: Bearer {{token}}
+Content-Type: application/json
+
+ {
+    "paciente_id": 1,
+    "medico_id": 2,
+    "fecha_hora": "2026-10-15 12:00:00",
+    "motivo": "Consulta de seguimiento"
+  }
+###
+DELETE {{uri}}/1
+###
+
+GET {{uri}}/filter/0/10?nombre=lu&cedula=&especialidad=car
+#Authorization: Bearer {{token}} 
