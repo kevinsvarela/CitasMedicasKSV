@@ -30,6 +30,9 @@ class Citas
         if ($reason !== null && $reason === '') {
             $reason = null;
         }
+        if ($reason !== null && mb_strlen($reason) > 500) {
+            return $this->json($response, ['error' => 'El motivo debe tener máximo 500 caracteres.'], 422);
+        }
 
         if (isset($data['paciente_usuario_id'])) {
             $paciente = PacienteModel::query()
@@ -110,6 +113,9 @@ class Citas
         $data = $request->getParsedBody();
         $data = is_array($data) ? $data : [];
         $changes = array_intersect_key($data, array_flip(['paciente_id', 'medico_id', 'fecha_hora', 'motivo']));
+        if (isset($changes['motivo']) && mb_strlen(trim((string) $changes['motivo'])) > 500) {
+            return $this->json($response, ['error' => 'El motivo debe tener máximo 500 caracteres.'], 422);
+        }
 
         if ($cita->estado !== 'Programada') {
             return $this->json($response, ['error' => 'Solo se pueden modificar citas programadas.'], 409);
