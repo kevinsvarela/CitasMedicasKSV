@@ -10,7 +10,6 @@ use GuzzleHttp\Exception\RequestException;
 use App\Validators\PasswordValidator;
 
 class Usuario {
-    private const ROL_ADMIN = 1;
 
     public function __construct(private ContainerInterface $container) {}
 
@@ -39,9 +38,6 @@ class Usuario {
     }
 
     public function resetPassword(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->json($response, ['error' => 'Solo el administrador puede resetear contraseñas.'], 403);
-        }
         $id = filter_var($args['id'] ?? null, FILTER_VALIDATE_INT);
         if ($id === false || $id < 1) {
             return $this->json($response, ['errors' => ['id' => 'Debe ser un entero positivo.']], 422);
@@ -84,11 +80,6 @@ class Usuario {
         return $response
             ->withHeader('Content-Type', $upstream->getHeaderLine('Content-Type') ?: 'application/json; charset=utf-8')
             ->withStatus($upstream->getStatusCode());
-    }
-
-    private function esAdmin(Request $request): bool {
-        $token = $request->getAttribute('token');
-        return is_array($token) && (int) ($token['rol_id'] ?? 0) === self::ROL_ADMIN;
     }
 
     private function usuarioSesion(Request $request): int {

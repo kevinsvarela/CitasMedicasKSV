@@ -11,14 +11,10 @@ use App\Validators\PacienteValidator;
 
 
 class Paciente {
-    private const ROL_ADMIN = 1;
 
     public function __construct(private ContainerInterface $container) {}
 
     public function read(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $dataService = $this->container->get(DataService::class);
             $path = isset($args['id']) ? 'pacientes/' . rawurlencode($args['id']) : 'pacientes';
@@ -38,9 +34,6 @@ class Paciente {
     }
 
     public function filter(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $dataService = $this->container->get(DataService::class);
             $path = 'pacientes/filter/' . rawurlencode($args['offset']) . '/' . rawurlencode($args['limit']);
@@ -60,9 +53,6 @@ class Paciente {
     }
 
     public function create(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $request->getBody()->rewind();
             $body = (string) $request->getBody();
@@ -90,9 +80,6 @@ class Paciente {
     }
 
     public function update(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $dataService = $this->container->get(DataService::class);
             $body = (string) $request->getBody();
@@ -110,9 +97,6 @@ class Paciente {
     }
 
     public function delete(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $dataService = $this->container->get(DataService::class);
             
@@ -134,15 +118,6 @@ class Paciente {
         return $response
             ->withHeader('Content-Type', $upstream->getHeaderLine('Content-Type') ?: 'application/json; charset=utf-8')
             ->withStatus($upstream->getStatusCode());
-    }
-
-    private function esAdmin(Request $request): bool {
-        $token = $request->getAttribute('token');
-        return is_array($token) && (int) ($token['rol_id'] ?? 0) === self::ROL_ADMIN;
-    }
-
-    private function forbidden(Response $response): Response {
-        return $this->json($response, ['error' => 'Solo el administrador puede gestionar pacientes.'], 403);
     }
 
     private function json(Response $response, array $payload, int $status): Response {

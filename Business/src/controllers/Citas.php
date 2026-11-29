@@ -23,10 +23,6 @@ final class Citas
     }
 
     public function filter(Request $request, Response $response, array $args): Response{
-        if ($this->session($request)['rol_id'] !== self::ROL_ADMIN) {
-            return $this->forbidden($response);
-        }
-
         $params = $request->getQueryParams();
         unset($params['medico_usuario_id'], $params['paciente_usuario_id']);
 
@@ -49,10 +45,8 @@ final class Citas
 
         if ($session['rol_id'] === self::ROL_MEDICO) {
             $params['medico_usuario_id'] = $session['usuario_id'];
-        } elseif ($session['rol_id'] === self::ROL_PACIENTE) {
-            $params['paciente_usuario_id'] = $session['usuario_id'];
         } else {
-            return $this->forbidden($response);
+            $params['paciente_usuario_id'] = $session['usuario_id'];
         }
 
         try {
@@ -97,27 +91,17 @@ final class Citas
     public function readPaciente(Request $request, Response $response, array $args): Response
     {
         $session = $this->session($request);
-        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_PACIENTE], true)) {
-            return $this->forbidden($response);
-        }
         return $this->readById($response, $session, $args['id'] ?? null, 'paciente_id', 'citas/paciente/', 'pacientes/');
     }
 
     public function readMedico(Request $request, Response $response, array $args): Response
     {
         $session = $this->session($request);
-        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_MEDICO], true)) {
-            return $this->forbidden($response);
-        }
         return $this->readById($response, $session, $args['id'] ?? null, 'medico_id', 'citas/medico/', 'medicos/');
     }
 
     public function create(Request $request, Response $response, array $args): Response
     {
-        if ($this->session($request)['rol_id'] !== self::ROL_ADMIN) {
-            return $this->forbidden($response);
-        }
-
         $body = $this->readBody($request);
         $data = json_decode($body, true);
         if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
@@ -143,10 +127,6 @@ final class Citas
 
     public function update(Request $request, Response $response, array $args): Response
     {
-        if ($this->session($request)['rol_id'] !== self::ROL_ADMIN) {
-            return $this->forbidden($response);
-        }
-
         $validator = new CitasValidator();
         $id = $args['id'] ?? null;
         $idErrors = $validator->validateId($id);
@@ -187,10 +167,6 @@ final class Citas
     public function cancel(Request $request, Response $response, array $args): Response
     {
         $session = $this->session($request);
-        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_PACIENTE], true)) {
-            return $this->forbidden($response);
-        }
-
         $validator = new CitasValidator();
         $id = $args['id'] ?? null;
         $errors = $validator->validateId($id);
@@ -227,10 +203,6 @@ final class Citas
     public function updateEstado(Request $request, Response $response, array $args): Response
     {
         $session = $this->session($request);
-        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_MEDICO], true)) {
-            return $this->forbidden($response);
-        }
-
         $validator = new CitasValidator();
         $id = $args['id'] ?? null;
         $idErrors = $validator->validateId($id);
@@ -281,10 +253,6 @@ final class Citas
 
     public function delete(Request $request, Response $response, array $args): Response
     {
-        if ($this->session($request)['rol_id'] !== self::ROL_ADMIN) {
-            return $this->forbidden($response);
-        }
-
         $validator = new CitasValidator();
         $id = $args['id'] ?? null;
         $errors = $validator->validateId($id);

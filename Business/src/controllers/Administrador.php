@@ -10,14 +10,10 @@ use GuzzleHttp\Exception\RequestException;
 use App\Validators\AdministradorValidator;
 
 class Administrador {
-    private const ROL_ADMIN = 1;
 
     public function __construct(private ContainerInterface $container) {}
 
     public function filter(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $dataService = $this->container->get(DataService::class);
             $path = 'administradores/filter/' . rawurlencode($args['offset']) . '/' . rawurlencode($args['limit']);
@@ -37,9 +33,6 @@ class Administrador {
     }
 
     public function read(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $dataService = $this->container->get(DataService::class);
             $upstream = $dataService->get('administradores/' . rawurlencode($args['id']));
@@ -54,9 +47,6 @@ class Administrador {
     }
 
     public function create(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $request->getBody()->rewind();
             $body = (string) $request->getBody();
@@ -84,9 +74,6 @@ class Administrador {
     }
 
     public function update(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $request->getBody()->rewind();
             $body = (string) $request->getBody();
@@ -114,9 +101,6 @@ class Administrador {
     }
 
     public function delete(Request $request, Response $response, array $args): Response {
-        if (!$this->esAdmin($request)) {
-            return $this->forbidden($response);
-        }
         try {
             $dataService = $this->container->get(DataService::class);
             $path = 'administradores/' . rawurlencode($args['id']);
@@ -150,15 +134,6 @@ class Administrador {
         return $response
             ->withHeader('Content-Type', $upstream->getHeaderLine('Content-Type') ?: 'application/json; charset=utf-8')
             ->withStatus($upstream->getStatusCode());
-    }
-
-    private function esAdmin(Request $request): bool {
-        $token = $request->getAttribute('token');
-        return is_array($token) && (int) ($token['rol_id'] ?? 0) === self::ROL_ADMIN;
-    }
-
-    private function forbidden(Response $response): Response {
-        return $this->json($response, ['error' => 'Solo el administrador puede gestionar administrativos.'], 403);
     }
 
     private function usuarioSesion(Request $request): int {
