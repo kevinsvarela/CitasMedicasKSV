@@ -52,6 +52,11 @@
     <mat-form-field appearance="outline">
       <mat-label>Motivo</mat-label>
       <textarea matInput rows="3" placeholder="Motivo de la cita" [formField]="frmCita.motivo"></textarea>
+      @if (frmCita.motivo().touched() && frmCita.motivo().invalid()) {
+        @for(error of frmCita.motivo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
     </mat-form-field>
   </form>
 </mat-dialog-content>

@@ -139,6 +139,15 @@ describe('FrmCita', () => {
     expect(component.frmCita.fecha_hora().errors()).toEqual([]);
   });
 
+  it('should not close when the reason is longer than 500 characters', async () => {
+    component.objCita.set({ paciente_id: '3', medico_id: '2', fecha_hora: FUTURA, motivo: 'a'.repeat(501) });
+
+    await enviar();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+    expect(component.frmCita.motivo().errors().map((e) => e.kind)).toContain('maxLength');
+  });
+
   it('should prefill the form with the selected cita', () => {
     fixture.destroy();
     dialogData.title = 'Editar Cita';

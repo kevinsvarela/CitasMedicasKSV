@@ -9,7 +9,7 @@ import { MedicoModel } from '../../../shared/models/medico-model';
 import { PacienteModel } from '../../../shared/models/paciente-model';
 import { MedicoService } from '../../../shared/services/medico-service';
 import { PacienteService } from '../../../shared/services/paciente-service';
-import { form, FormField, FormRoot, required, RootFieldContext, validate } from '@angular/forms/signals';
+import { form, FormField, FormRoot, maxLength, required, RootFieldContext, validate } from '@angular/forms/signals';
 
 interface CitaDialogData {
   title: string;
@@ -82,6 +82,8 @@ export class FrmCita implements OnInit {
       }
       return null;
     });
+
+    maxLength(s.motivo, 500, {message: "El motivo no puede tener más de 500 caracteres"});
 
   }, {
     submission: {
