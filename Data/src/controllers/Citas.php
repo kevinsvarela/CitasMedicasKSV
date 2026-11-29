@@ -316,6 +316,10 @@ class Citas
             return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
         }
 
+        if ($cita->estado !== 'Cancelada') {
+            return $this->json($response, ['error' => 'Solo se pueden eliminar citas canceladas.'], 409);
+        }
+
         $cita->delete();
 
         return $this->json($response, ['message' => 'Cita eliminada exitosamente.'], 200);
