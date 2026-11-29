@@ -2,6 +2,7 @@
 namespace App\controllers;
 
 use Slim\Routing\RouteCollectorProxy;
+use App\app\RoleMiddleware;
 
 $app->group('/api', function(RouteCollectorProxy $api) {
     $api->group('/auth', function(RouteCollectorProxy $endpoint) {
@@ -11,10 +12,12 @@ $app->group('/api', function(RouteCollectorProxy $api) {
     });
     $api->group('/especialidades', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('', Especialidad::class . ':read');
-    });
+    })->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
-        $endpoint->patch('/password', Usuario::class . ':changePassword');
-        $endpoint->patch('/reset-password/{id}', Usuario::class . ':resetPassword');
+        $endpoint->patch('/password', Usuario::class . ':changePassword')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::MEDICO, RoleMiddleware::PACIENTE]));
+        $endpoint->patch('/reset-password/{id}', Usuario::class . ':resetPassword')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
     });
     $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
@@ -22,31 +25,41 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->post('', Administrador::class . ':create');
         $endpoint->put('/{id}', Administrador::class . ':update');
         $endpoint->delete('/{id}', Administrador::class . ':delete');
-    });
+    })->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
     $api->group('/medicos', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Medico::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Medico::class . ':filter');
         $endpoint->post('', Medico::class . ':create');
         $endpoint->put('/{id}', Medico::class . ':update');
         $endpoint->delete('/{id}', Medico::class . ':delete');
-    });
+    })->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
     $api->group('/pacientes', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Paciente::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Paciente::class . ':filter');
         $endpoint->post('', Paciente::class . ':create');
         $endpoint->put('/{id}', Paciente::class . ':update');
         $endpoint->delete('/{id}', Paciente::class . ':delete');
-    });
+    })->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
     $api->group('/citas', function(RouteCollectorProxy $endpoint) {
-        $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter');
-        $endpoint->get('/mis-citas/{offset}/{limit}', Citas::class . ':misCitas');
-        $endpoint->get('/paciente/{id}', Citas::class . ':readPaciente');
-        $endpoint->get('/medico/{id}', Citas::class . ':readMedico');
-        $endpoint->get('/{id}', Citas::class . ':read');
-        $endpoint->post('', Citas::class . ':create');
-        $endpoint->put('/{id}', Citas::class . ':update');
-        $endpoint->patch('/cancel/{id}', Citas::class . ':cancel');
-        $endpoint->patch('/estado/{id}', Citas::class . ':updateEstado');
-        $endpoint->delete('/{id}', Citas::class . ':delete');
+        $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
+        $endpoint->get('/mis-citas/{offset}/{limit}', Citas::class . ':misCitas')
+            ->add(new RoleMiddleware([RoleMiddleware::MEDICO, RoleMiddleware::PACIENTE]));
+        $endpoint->get('/paciente/{id}', Citas::class . ':readPaciente')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::PACIENTE]));
+        $endpoint->get('/medico/{id}', Citas::class . ':readMedico')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::MEDICO]));
+        $endpoint->get('/{id}', Citas::class . ':read')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::MEDICO, RoleMiddleware::PACIENTE]));
+        $endpoint->post('', Citas::class . ':create')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
+        $endpoint->put('/{id}', Citas::class . ':update')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
+        $endpoint->patch('/cancel/{id}', Citas::class . ':cancel')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::PACIENTE]));
+        $endpoint->patch('/estado/{id}', Citas::class . ':updateEstado')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::MEDICO]));
+        $endpoint->delete('/{id}', Citas::class . ':delete')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
     });
 });
