@@ -39,7 +39,7 @@ export class Home implements OnInit {
   ngOnInit(): void {
     const hoy = new Date().toLocaleDateString('en-CA');
     for (const item of this.resumen) {
-      const parametros: Record<string, string> = item.clave === 'hoy' ? { fecha: hoy } : { estado: item.clave };
+      const parametros: Record<string, string> = item.clave === 'hoy' ? { fecha_desde: hoy, fecha_hasta: hoy } : { estado: item.clave };
       this.srvCita.contar(parametros).subscribe((total) => {
         this.totales.update((totales) => ({ ...totales, [item.clave]: total }));
       });

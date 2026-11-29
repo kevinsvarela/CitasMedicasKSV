@@ -50,7 +50,8 @@ describe('Home', () => {
   });
 
   it('pide los totales de hoy y de cada estado', () => {
-    expect(srvCita.contar).toHaveBeenCalledWith({ fecha: new Date().toLocaleDateString('en-CA') });
+    const hoy = new Date().toLocaleDateString('en-CA');
+    expect(srvCita.contar).toHaveBeenCalledWith({ fecha_desde: hoy, fecha_hasta: hoy });
     expect(srvCita.contar).toHaveBeenCalledWith({ estado: 'Programada' });
     expect(srvCita.contar).toHaveBeenCalledWith({ estado: 'Completada' });
     expect(srvCita.contar).toHaveBeenCalledWith({ estado: 'Cancelada' });
