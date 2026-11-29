@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { CitaService } from '../../shared/services/cita-service';
 import { CitaCreateInput, CitaModel, EstadoCita } from '../../shared/models/cita-model';
 import { FrmCita } from '../forms/frm-cita/frm-cita';
@@ -24,7 +25,7 @@ type FilterForm = {
 @Component({
   imports: [MatCardModule, MatButtonModule, MatIconModule, MatTableModule, 
     MatDialogModule, MatExpansionModule, MatFormFieldModule, MatInputModule,
-  FormField],
+  FormField, MatPaginatorModule],
   selector: 'app-citas-component',
   styleUrl: './citas-component.css',
   templateUrl: './citas-component.html',
@@ -49,6 +50,11 @@ export class CitasComponent implements OnInit {
   private readonly authService = inject(AuthService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
+
+  readonly opcionesPagina = [5, 10, 20];
+  pageIndex = signal(0);
+  pageSize = signal(5);
+  totalCitas = computed(() => this.srvCita.citas.value()?.pagination?.total ?? 0);
 
   readonly rol = computed(() => Number(this.authService.userActualS().rol_id));
   readonly esAdmin = computed(() => this.rol() === Roles.Admin);
@@ -103,7 +109,13 @@ export class CitasComponent implements OnInit {
     this.filtrarCitas();
   }
   private filtrarCitas() {
+    this.pageIndex.set(0);
     this.srvCita.filtrar(this.filtro);
+  }
+  onPage(evento: PageEvent) {
+    this.pageIndex.set(evento.pageIndex);
+    this.pageSize.set(evento.pageSize);
+    this.srvCita.paginar(evento.pageIndex * evento.pageSize, evento.pageSize);
   }
   private alertar(icono: string, mensaje: string, textoAceptar: string) {
     this.dialog.open(DialogoGeneral, {

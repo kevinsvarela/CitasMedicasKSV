@@ -16,7 +16,7 @@ import { CitaCreateInput, CitaModel } from '../../shared/models/cita-model';
 function crearCitaServiceFalso() {
   return {
     citas: {
-      value: signal<{ data: CitaModel[] } | undefined>(undefined),
+      value: signal<{ data: CitaModel[]; pagination?: { offset: number; limit: number; total: number } } | undefined>(undefined),
       isLoading: signal(false),
       status: signal('idle'),
       error: signal<unknown>(undefined),
@@ -28,6 +28,7 @@ function crearCitaServiceFalso() {
       error: signal<unknown>(undefined),
     },
     filtrar: vi.fn(),
+    paginar: vi.fn(),
     buscarPorId: vi.fn(),
     guardar: vi.fn(),
     cancelar: vi.fn(),
@@ -197,6 +198,32 @@ describe('CitasComponent', () => {
         FrmCita,
         expect.objectContaining({ data: expect.objectContaining({ esPaciente: true }) }),
       );
+    });
+  });
+
+  describe('paginación', () => {
+    it('muestra en el paginador el total de citas que entrega el servicio', () => {
+      srvCita.citas.value.set({ data: [cita], pagination: { offset: 0, limit: 5, total: 12 } });
+      fixture.detectChanges();
+
+      expect(component.totalCitas()).toBe(12);
+      expect(fixture.nativeElement.querySelector('mat-paginator')?.textContent).toContain('12');
+    });
+
+    it('onPage() pide al servicio la página seleccionada', () => {
+      component.onPage({ pageIndex: 2, pageSize: 10, length: 30 });
+
+      expect(component.pageIndex()).toBe(2);
+      expect(component.pageSize()).toBe(10);
+      expect(srvCita.paginar).toHaveBeenCalledWith(20, 10);
+    });
+
+    it('filtrar vuelve a la primera página', () => {
+      component.onPage({ pageIndex: 2, pageSize: 10, length: 30 });
+
+      component.onFilterChange();
+
+      expect(component.pageIndex()).toBe(0);
     });
   });
 
