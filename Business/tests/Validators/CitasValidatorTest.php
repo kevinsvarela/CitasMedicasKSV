@@ -47,8 +47,22 @@ final class CitasValidatorTest extends TestCase
             'non-numeric doctor ID' => ['medico_id', 'abc'],
             'impossible date' => ['fecha_hora', '2026-02-30 10:00:00'],
             'non-text reason' => ['motivo', 123],
+            'reason longer than 500 characters' => ['motivo', str_repeat('a', 501)],
             'unsupported field' => ['id', 1],
         ];
+    }
+
+    public function testAcceptsAReasonOf500Characters(): void
+    {
+        $appointment = $this->validAppointment();
+        $appointment['motivo'] = str_repeat('a', 500);
+
+        self::assertSame([], $this->validator->validateCreate($appointment));
+    }
+
+    public function testRejectsAnUpdateWithAReasonLongerThan500Characters(): void
+    {
+        self::assertArrayHasKey('motivo', $this->validator->validateUpdate(['motivo' => str_repeat('a', 501)]));
     }
 
     public function testAcceptsAValidPartialUpdate(): void

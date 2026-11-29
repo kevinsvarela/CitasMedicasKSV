@@ -51,6 +51,8 @@ final class CitasValidator
 
         if (array_key_exists('motivo', $data) && $data['motivo'] !== null && !is_string($data['motivo'])) {
             $errors['motivo'] = 'El motivo debe ser texto o null.';
+        } elseif (is_string($data['motivo'] ?? null) && mb_strlen(trim($data['motivo'])) > 500) {
+            $errors['motivo'] = 'El motivo debe tener máximo 500 caracteres.';
         }
 
         return $errors;
@@ -90,6 +92,8 @@ final class CitasValidator
 
         if (array_key_exists('motivo', $data) && $data['motivo'] !== null && !is_string($data['motivo'])) {
             $errors['motivo'] = 'El motivo debe ser texto o null.';
+        } elseif (is_string($data['motivo'] ?? null) && mb_strlen(trim($data['motivo'])) > 500) {
+            $errors['motivo'] = 'El motivo debe tener máximo 500 caracteres.';
         }
 
         return $errors;
