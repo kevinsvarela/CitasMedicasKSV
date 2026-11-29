@@ -12,6 +12,10 @@ $app->group('/api', function(RouteCollectorProxy $api) {
     $api->group('/especialidades', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('', Especialidad::class . ':read');
     });
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->patch('/password', Usuario::class . ':changePassword');
+        $endpoint->patch('/reset-password/{id}', Usuario::class . ':resetPassword');
+    });
     $api->group('/administradores', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
         $endpoint->get('/{id}', Administrador::class . ':read');
