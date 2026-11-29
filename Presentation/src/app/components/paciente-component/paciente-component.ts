@@ -8,6 +8,8 @@ import { PacienteCreateInput, PacienteModel } from '../../shared/models/paciente
 import { FrmPaciente } from '../forms/frm-paciente/frm-paciente';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
+import { UsuarioService } from '../../shared/services/usuario-service';
 import { PrintService } from '../../shared/services/print.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -40,6 +42,7 @@ export class PacienteComponent implements OnInit {
   dataSource = signal<PacienteModel[]>([]);
   srvPaciente = inject(PacienteService);
   private readonly srvPrint = inject(PrintService);
+  private readonly srvUsuario = inject(UsuarioService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
   pageIndex = signal(0);
@@ -197,8 +200,27 @@ export class PacienteComponent implements OnInit {
       });
     });
   }
-  onResetPassw(paciente: number) {
-    console.log('Restablecer contraseña del paciente:', paciente);
+  onResetPassw(paciente: PacienteModel) {
+    const dialogRef = this.dialog.open<FrmResetPassword, unknown, string | false | undefined>(FrmResetPassword, {
+      width: '30vw',
+      maxWidth: '25rem',
+      data: { nombre: paciente.nombre_completo },
+      disableClose : true
+    });
+    dialogRef.afterClosed().subscribe((nueva) => {
+      if (nueva === undefined || nueva === false) {
+        return;
+      }
+
+      this.srvUsuario.resetearPassword(Number(paciente.usuario_id), nueva).subscribe({
+        complete: () => {
+          this.alertar('check', 'Contraseña reseteada', ' Aceptar ');
+        },
+        error: () => {
+          this.alertar('error', 'No se pudo resetear la contraseña', ' Aceptar ');
+        },
+      });
+    });
   }
   onPrint(): void {
     const columnas = ['Id', 'Cédula', 'Nombre', 'Fecha de nacimiento', 'Teléfono'];
