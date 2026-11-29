@@ -5,3 +5,4 @@ export interface AdministradorModel {
   username?: string;
   password?: string;
 }
+export type AdministradorCreateInput = Omit<AdministradorModel, 'id' | 'usuario_id'>;

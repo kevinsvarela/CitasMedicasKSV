@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -50,6 +51,37 @@ describe('AdministradorService', () => {
     TestBed.tick();
 
     httpTesting.expectOne((r) => r.url === `${API}/administradores/filter/10/5`).flush(respuestaLista);
+  });
+
+  it('buscarPorId() hace GET a /administradores/:id y expone el administrativo', async () => {
+    service.buscarPorId(1);
+    TestBed.tick();
+
+    const req = httpTesting.expectOne(`${API}/administradores/1`);
+    expect(req.request.method).toBe('GET');
+    req.flush({ data: administrador });
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(service.administradorPorId.value()?.data).toEqual(administrador);
+  });
+
+  it('guardar() sin id hace POST a /administradores', () => {
+    const datos = { nombre_completo: 'Ana Admin', username: 'admin002', password: 'Clave123#' };
+    service.guardar(datos).subscribe();
+
+    const req = httpTesting.expectOne(`${API}/administradores`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(datos);
+    req.flush({ data: administrador });
+  });
+
+  it('guardar() con id hace PUT a /administradores/:id', () => {
+    service.guardar({ nombre_completo: 'Ana Administradora' }, 1).subscribe();
+
+    const req = httpTesting.expectOne(`${API}/administradores/1`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual({ nombre_completo: 'Ana Administradora' });
+    req.flush({ data: administrador });
   });
 
   it('eliminar() hace DELETE a /administradores/:id', () => {
