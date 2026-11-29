@@ -102,6 +102,7 @@ describe('FrmCita', () => {
 
   it('should not ask for nor send the patient when the user is a patient', async () => {
     fixture.destroy();
+    srvPaciente.listar.mockClear();
     dialogData.esPaciente = true;
     await crear();
 
@@ -167,7 +168,7 @@ describe('FrmCita', () => {
     expect(component.objCita()).toEqual({
       paciente_id: '3',
       medico_id: '2',
-      fecha_hora: FUTURA,
+      fecha_hora: '2026-12-01T09:30',
       motivo: 'Control',
     });
     expect(component.isEditing).toBe(true);
