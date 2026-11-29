@@ -73,6 +73,27 @@ describe('CitaService', () => {
       expect(service.citas.value()).toEqual(respuestaLista);
     });
 
+    it('paginar() pide la página indicada conservando el filtro', () => {
+      service.filtrar({ paciente: 'Ana' });
+      TestBed.tick();
+      httpTesting.expectOne((r) => r.url === `${API}/citas/filter/0/5`).flush(respuestaLista);
+
+      service.paginar(10, 10);
+      TestBed.tick();
+
+      const req = httpTesting.expectOne((r) => r.url === `${API}/citas/filter/10/10`);
+      expect(req.request.params.get('paciente')).toBe('Ana');
+      req.flush(respuestaLista);
+    });
+
+    it('filtrar() vuelve a la primera página conservando el tamaño de página', () => {
+      service.paginar(10, 10);
+      service.filtrar({ paciente: 'Ana' });
+      TestBed.tick();
+
+      httpTesting.expectOne((r) => r.url === `${API}/citas/filter/0/10`).flush(respuestaLista);
+    });
+
     it('pasa a estado error cuando el API falla', async () => {
       service.filtrar({ paciente: '' });
       TestBed.tick();

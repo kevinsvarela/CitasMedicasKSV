@@ -23,16 +23,18 @@ interface RespuestaCita {
 export class CitaService {
   private readonly parametros = signal<ParametrosCita | null>(null);
   private readonly citaId = signal<number | null>(null);
+  private readonly pagina = signal({ offset: 0, limit: 5 });
   private readonly http = inject(HttpClient);
   
   readonly citas = httpResource<RespuestaCitas>(() => {
     const parametros = this.parametros();
+    const { offset, limit } = this.pagina();
     if (parametros === null) {
       return undefined;
     }
 
     return {
-      url:  `${_SERVIDOR}/citas/filter/0/5`,
+      url:  `${_SERVIDOR}/citas/filter/${offset}/${limit}`,
       params: parametros,
     };
   });
@@ -43,7 +45,12 @@ export class CitaService {
   });
 
   filtrar(parametros: ParametrosCita): void {
+    this.pagina.update((p) => ({ ...p, offset: 0 }));
     this.parametros.set({ ...parametros });
+  }
+
+  paginar(offset: number, limit: number): void {
+    this.pagina.set({ offset, limit });
   }
 
   buscarPorId(id: number): void {
