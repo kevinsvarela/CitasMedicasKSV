@@ -96,18 +96,20 @@ final class Citas
 
     public function readPaciente(Request $request, Response $response, array $args): Response
     {
-        if ($this->session($request)['rol_id'] === self::ROL_PACIENTE) {
+        $session = $this->session($request);
+        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_PACIENTE], true)) {
             return $this->forbidden($response);
         }
-        return $this->readById($response, $args['id'] ?? null, 'paciente_id', 'citas/paciente/');
+        return $this->readById($response, $session, $args['id'] ?? null, 'paciente_id', 'citas/paciente/', 'pacientes/');
     }
 
     public function readMedico(Request $request, Response $response, array $args): Response
     {
-        if ($this->session($request)['rol_id'] === self::ROL_PACIENTE) {
+        $session = $this->session($request);
+        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_MEDICO], true)) {
             return $this->forbidden($response);
         }
-        return $this->readById($response, $args['id'] ?? null, 'medico_id', 'citas/medico/');
+        return $this->readById($response, $session, $args['id'] ?? null, 'medico_id', 'citas/medico/', 'medicos/');
     }
 
     public function create(Request $request, Response $response, array $args): Response
@@ -303,7 +305,7 @@ final class Citas
         }
     }
 
-    private function readById(Response $response, mixed $id, string $field, string $path): Response
+    private function readById(Response $response, array $session, mixed $id, string $field, string $path, string $ownerPath): Response
     {
         $errors = (new CitasValidator())->validateId($id, $field);
         if ($errors !== []) {
@@ -311,6 +313,10 @@ final class Citas
         }
 
         try {
+            if ($session['rol_id'] !== self::ROL_ADMIN && !$this->isOwner($ownerPath, $id, $session['usuario_id'])) {
+                return $this->forbidden($response);
+            }
+
             $upstream = $this->container->get(DataService::class)->get($path . rawurlencode((string) $id));
             return $this->proxyResponse($response, $upstream);
         } catch (ConnectException) {
@@ -339,6 +345,17 @@ final class Citas
             self::ROL_PACIENTE => (int) ($cita['paciente_usuario_id'] ?? 0) === $session['usuario_id'],
             default => false,
         };
+    }
+
+    private function isOwner(string $path, mixed $id, int $usuarioId): bool
+    {
+        $upstream = $this->container->get(DataService::class)->get($path . rawurlencode((string) $id));
+        if ($upstream->getStatusCode() !== 200) {
+            return false;
+        }
+
+        $registro = json_decode((string) $upstream->getBody(), true)['data'] ?? null;
+        return is_array($registro) && (int) ($registro['usuario_id'] ?? 0) === $usuarioId;
     }
 
     private function findCita(mixed $id): ?array
