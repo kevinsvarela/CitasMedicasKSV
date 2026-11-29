@@ -168,6 +168,9 @@ export class PacienteComponent implements OnInit {
     this.mostrarDialogo('Nuevo Paciente');
   }
   onEdit(id: number) {
+    if (this.buscarID() === id) {
+      this.srvPaciente.pacientePorId.reload();
+    }
     this.buscarID.set(id);
 
     this.srvPaciente.buscarPorId(id);
