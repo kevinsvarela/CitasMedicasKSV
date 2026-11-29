@@ -21,7 +21,7 @@ class Medico {
 
         if (isset($args['id'])) {
             $medicos = MedicoModel::query()
-                ->select(['medicos.id', 'especialidad_id', 'especialidades.nombre as nombre_especialidad', 'nombre_completo', 'licencia', 'telefono'])
+                ->select(['medicos.id', 'medicos.usuario_id', 'especialidad_id', 'especialidades.nombre as nombre_especialidad', 'nombre_completo', 'licencia', 'telefono'])
                 ->join('especialidades', 'medicos.especialidad_id', '=', 'especialidades.id')
                 ->find($args['id']);
 
