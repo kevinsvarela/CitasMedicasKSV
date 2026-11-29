@@ -14,7 +14,7 @@ export const routes: Routes = [
         .then(m => m.Login)
     },
     { path: 'medico',
-        canActivate: [authGuard], data: {roles: [Roles.Admin, Roles.Medico]},  //Solo admin y medico
+        canActivate: [authGuard], data: {roles: [Roles.Admin]},  //Solo admin
         loadComponent: () => import('./components/medico-component/medico-component')
         .then(m => m.MedicoComponent)
     },

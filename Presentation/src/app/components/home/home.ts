@@ -33,7 +33,7 @@ export class Home implements OnInit {
   readonly accesos = computed(() => [
     { titulo: 'Citas', descripcion: 'Ver, agendar y cancelar citas', icono: 'calendar_month', color: 'bg-blue-800', ruta: '/cita', roles: [Roles.Admin, Roles.Medico, Roles.Paciente] },
     { titulo: 'Pacientes', descripcion: 'Gestionar el catálogo de pacientes', icono: 'person', color: 'bg-green-700', ruta: '/paciente', roles: [Roles.Admin] },
-    { titulo: 'Médicos', descripcion: 'Consultar el catálogo de médicos', icono: 'group', color: 'bg-cyan-700', ruta: '/medico', roles: [Roles.Admin, Roles.Medico] },
+    { titulo: 'Médicos', descripcion: 'Consultar el catálogo de médicos', icono: 'group', color: 'bg-cyan-700', ruta: '/medico', roles: [Roles.Admin] },
   ].filter((acceso) => acceso.roles.includes(this.rol())));
 
   ngOnInit(): void {

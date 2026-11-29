@@ -60,7 +60,7 @@ describe('Home', () => {
 
   it.each([
     ['Admin', Roles.Admin, ['Citas', 'Pacientes', 'Médicos']],
-    ['Médico', Roles.Medico, ['Citas', 'Médicos']],
+    ['Médico', Roles.Medico, ['Citas']],
     ['Paciente', Roles.Paciente, ['Citas']],
   ])('el %s solo ve los accesos que puede usar', async (_, rol, esperados) => {
     fixture.destroy();
