@@ -9,7 +9,6 @@ import { PrintService } from '../../shared/services/print.service';
 import { AuthService } from '../../shared/services/auth.service';
 import { User } from '../../shared/models/user-model';
 import { Roles } from '../../shared/models/roles';
-import { FrmCita } from '../forms/frm-cita/frm-cita';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { CitaCreateInput, CitaModel } from '../../shared/models/cita-model';
 
@@ -186,18 +185,6 @@ describe('CitasComponent', () => {
       fixture.detectChanges();
 
       expect(iconosFila()).toEqual(['info']);
-    });
-
-    it('el formulario se abre sin campo de paciente cuando el usuario es Paciente', async () => {
-      fixture.destroy();
-      await crear(Roles.Paciente);
-
-      component.onCreate();
-
-      expect(dialogOpen).toHaveBeenCalledWith(
-        FrmCita,
-        expect.objectContaining({ data: expect.objectContaining({ esPaciente: true }) }),
-      );
     });
   });
 

@@ -3,24 +3,22 @@
 
 <mat-dialog-content>
   <form id="frmCita" [formRoot]="frmCita" class="grid gap-4 py-2">
-    @if (!esPaciente) {
-      <mat-form-field appearance="outline" class="mb-0">
-        <mat-label>Paciente</mat-label>
-        <select matNativeControl [formField]="frmCita.paciente_id">
-          <option value="">Seleccione un paciente</option>
-          @for (paciente of pacientes(); track paciente.id) {
-            <option [value]="paciente.id" [selected]="paciente.id + '' === frmCita.paciente_id().value()">
-              {{ paciente.nombre_completo }} ({{ paciente.cedula }})
-            </option>
+    <mat-form-field appearance="outline" class="mb-0">
+      <mat-label>Paciente</mat-label>
+      <select matNativeControl [formField]="frmCita.paciente_id">
+        <option value="">Seleccione un paciente</option>
+        @for (paciente of pacientes(); track paciente.id) {
+          <option [value]="paciente.id" [selected]="paciente.id + '' === frmCita.paciente_id().value()">
+            {{ paciente.nombre_completo }} ({{ paciente.cedula }})
+          </option>
+        }
+      </select>
+      @if (frmCita.paciente_id().touched() && frmCita.paciente_id().invalid()) {
+        @for(error of frmCita.paciente_id().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
           }
-        </select>
-        @if (frmCita.paciente_id().touched() && frmCita.paciente_id().invalid()) {
-          @for(error of frmCita.paciente_id().errors(); track error.kind) {
-              <mat-error>{{ error.message }}</mat-error>
-            }
-          }
-      </mat-form-field>
-    }
+        }
+    </mat-form-field>
 
     <mat-form-field appearance="outline">
       <mat-label>Médico</mat-label>

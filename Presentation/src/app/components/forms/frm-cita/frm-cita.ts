@@ -15,7 +15,6 @@ interface CitaDialogData {
   title: string;
   data?: CitaModel;
   info?: boolean;
-  esPaciente?: boolean;
 }
 
 type CitaForm = {
@@ -52,7 +51,6 @@ export class FrmCita implements OnInit {
   medicos = signal<MedicoModel[]>([]);
   pacientes = signal<PacienteModel[]>([]);
   readonly isEditing = this.data.data !== undefined;
-  readonly esPaciente = this.data.esPaciente === true;
   private readonly fechaOriginal = this.data.data ? this.aFormulario(this.data.data.fecha_hora) : '';
 
   objCita = signal<CitaForm>({
@@ -63,10 +61,8 @@ export class FrmCita implements OnInit {
   });
 
   frmCita = form(this.objCita, (s) => {
-    if (!this.esPaciente) {
-      required(s.paciente_id, {message: "El paciente es requerido"});
-      validate(s.paciente_id, (context: RootFieldContext<string>) => idValido(context, 'Paciente inválido'));
-    }
+    required(s.paciente_id, {message: "El paciente es requerido"});
+    validate(s.paciente_id, (context: RootFieldContext<string>) => idValido(context, 'Paciente inválido'));
 
     required(s.medico_id, {message: "El médico es requerido"});
     validate(s.medico_id, (context: RootFieldContext<string>) => idValido(context, 'Médico inválido'));
@@ -96,15 +92,12 @@ export class FrmCita implements OnInit {
   private aCita(): CitaCreateInput {
     const valor = this.objCita();
     const motivo = valor.motivo.trim();
-    const cita: CitaCreateInput = {
+    return {
+      paciente_id: Number(valor.paciente_id),
       medico_id: Number(valor.medico_id),
       fecha_hora: `${valor.fecha_hora.replace('T', ' ')}:00`,
       motivo: motivo === '' ? null : motivo,
     };
-    if (!this.esPaciente) {
-      cita.paciente_id = Number(valor.paciente_id);
-    }
-    return cita;
   }
 
   private aFormulario(fechaHora: string): string {
@@ -113,9 +106,7 @@ export class FrmCita implements OnInit {
 
   private cargarListas(): void {
     this.srvMedico.listar().subscribe((respuesta) => this.medicos.set(respuesta.data));
-    if (!this.esPaciente) {
-      this.srvPaciente.listar().subscribe((respuesta) => this.pacientes.set(respuesta.data));
-    }
+    this.srvPaciente.listar().subscribe((respuesta) => this.pacientes.set(respuesta.data));
   }
 
   ngOnInit() : void {

@@ -184,8 +184,7 @@ export class CitasComponent implements OnInit {
       data: {
         title: titulo,
         data: datos,
-        info: info,
-        esPaciente: this.esPaciente()
+        info: info
       },
       disableClose : true
     });

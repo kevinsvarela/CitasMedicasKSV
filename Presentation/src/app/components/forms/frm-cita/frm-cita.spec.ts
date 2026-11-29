@@ -23,7 +23,7 @@ describe('FrmCita', () => {
   const dialogRef = { close: vi.fn() };
   const srvMedico = { listar: vi.fn(() => of({ data: [{ id: 2, especialidad_id: 1, nombre_completo: 'Luis Médico', licencia: 'LIC-1' }] })) };
   const srvPaciente = { listar: vi.fn(() => of({ data: [{ id: 3, cedula: '701230456', nombre_completo: 'Ana Paciente', fecha_nacimiento: '1995-04-12' }] })) };
-  const dialogData: { title: string; data?: CitaModel; esPaciente?: boolean } = { title: 'Nueva Cita' };
+  const dialogData: { title: string; data?: CitaModel } = { title: 'Nueva Cita' };
 
   const crear = async () => {
     fixture = TestBed.createComponent(FrmCita);
@@ -43,7 +43,6 @@ describe('FrmCita', () => {
     srvPaciente.listar.mockClear();
     dialogData.title = 'Nueva Cita';
     dialogData.data = undefined;
-    dialogData.esPaciente = false;
 
     await TestBed.configureTestingModule({
       imports: [FrmCita],
@@ -98,21 +97,6 @@ describe('FrmCita', () => {
     await enviar();
 
     expect(dialogRef.close).not.toHaveBeenCalled();
-  });
-
-  it('should not ask for nor send the patient when the user is a patient', async () => {
-    fixture.destroy();
-    srvPaciente.listar.mockClear();
-    dialogData.esPaciente = true;
-    await crear();
-
-    expect(fixture.nativeElement.textContent).not.toContain('Seleccione un paciente');
-    expect(srvPaciente.listar).not.toHaveBeenCalled();
-
-    component.objCita.set({ paciente_id: '', medico_id: '2', fecha_hora: FUTURA, motivo: '' });
-    await enviar();
-
-    expect(dialogRef.close).toHaveBeenCalledWith({ medico_id: 2, fecha_hora: FUTURA_API, motivo: null });
   });
 
   it('should not close when the date is in the past', async () => {

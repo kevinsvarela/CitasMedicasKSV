@@ -11,5 +11,5 @@ export interface CitaModel {
   estado?: EstadoCita;
   motivo?: string | null;
 }
-export type CitaCreateInput = Pick<CitaModel, 'medico_id' | 'fecha_hora' | 'motivo'> & { paciente_id?: number };
+export type CitaCreateInput = Pick<CitaModel, 'paciente_id' | 'medico_id' | 'fecha_hora' | 'motivo'>;
 export type CitaUpdateInput = CitaCreateInput & { id: number };

@@ -420,7 +420,7 @@ describe('PacienteComponent', () => {
 
     it('muestra el mensaje del API cuando el paciente tiene citas (409)', () => {
       srvPaciente.eliminar.mockReturnValue(
-        throwError(() => ({ status: 409, error: { error: 'No se puede eliminar el paciente porque tiene citas asignadas.' } })),
+        throwError(() => ({ status: 409, error: { error: 'No se puede eliminar el paciente porque tiene citas programadas.' } })),
       );
       cerrarDialogoCon(true);
 
@@ -429,7 +429,7 @@ describe('PacienteComponent', () => {
       expect(dialogOpen).toHaveBeenLastCalledWith(
         DialogoGeneral,
         expect.objectContaining({
-          data: expect.objectContaining({ icono: 'error', texto: 'No se puede eliminar el paciente porque tiene citas asignadas.' }),
+          data: expect.objectContaining({ icono: 'error', texto: 'No se puede eliminar el paciente porque tiene citas programadas.' }),
         }),
       );
     });
