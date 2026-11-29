@@ -148,14 +148,14 @@ describe('CitasComponent', () => {
       expect(iconosFila()).toEqual(['info', 'edit', 'task_alt', 'event_busy']);
     });
 
-    it('el Médico no crea, no edita ni elimina, pero marca como atendida y cancela', async () => {
+    it('el Médico no crea, no edita, no cancela ni elimina, pero marca como atendida', async () => {
       fixture.destroy();
       await crear(Roles.Medico);
       srvCita.citas.value.set({ data: [citaPasada] });
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('th button')).toBeNull();
-      expect(iconosFila()).toEqual(['info', 'task_alt', 'event_busy']);
+      expect(iconosFila()).toEqual(['info', 'task_alt']);
     });
 
     it.each([
@@ -168,14 +168,14 @@ describe('CitasComponent', () => {
       expect(iconosFila()).toEqual(iconos);
     });
 
-    it('el Paciente crea, edita y cancela sus citas programadas, sin cambiar estado ni eliminar', async () => {
+    it('el Paciente solo cancela sus citas programadas, sin crear, editar, cambiar estado ni eliminar', async () => {
       fixture.destroy();
       await crear(Roles.Paciente);
       srvCita.citas.value.set({ data: [cita] });
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelector('th button')).not.toBeNull();
-      expect(iconosFila()).toEqual(['info', 'edit', 'event_busy']);
+      expect(fixture.nativeElement.querySelector('th button')).toBeNull();
+      expect(iconosFila()).toEqual(['info', 'event_busy']);
     });
 
     it('el Paciente no puede editar ni cancelar una cita que no está programada', async () => {

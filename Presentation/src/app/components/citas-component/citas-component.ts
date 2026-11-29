@@ -54,7 +54,7 @@ export class CitasComponent implements OnInit {
   readonly esAdmin = computed(() => this.rol() === Roles.Admin);
   readonly esMedico = computed(() => this.rol() === Roles.Medico);
   readonly esPaciente = computed(() => this.rol() === Roles.Paciente);
-  readonly puedeCrear = computed(() => this.esAdmin() || this.esPaciente());
+  readonly puedeCrear = computed(() => this.esAdmin());
 
   objFilter = signal<FilterForm>({
     paciente : '',
@@ -148,10 +148,10 @@ export class CitasComponent implements OnInit {
   }
 
   puedeEditar(cita: CitaModel): boolean {
-    return cita.estado === 'Programada' && (this.esAdmin() || this.esPaciente());
+    return cita.estado === 'Programada' && this.esAdmin();
   }
   puedeCancelar(cita: CitaModel): boolean {
-    return cita.estado === 'Programada';
+    return cita.estado === 'Programada' && (this.esAdmin() || this.esPaciente());
   }
   puedeMarcarAtendida(cita: CitaModel): boolean {
     return cita.estado === 'Programada'
