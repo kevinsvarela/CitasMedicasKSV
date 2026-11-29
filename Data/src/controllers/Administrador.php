@@ -4,6 +4,7 @@ namespace App\controllers;
 
 use App\Models\AdministradorModel;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
@@ -72,6 +73,66 @@ class Administrador {
                 'total' => $total
             ]
         ], 200);
+    }
+
+    public function create(Request $request, Response $response, array $args): Response {
+        $data = $request->getParsedBody();
+        $data = is_array($data) ? $data : [];
+
+        $errors = [];
+        $fullName = trim((string) ($data['nombre_completo'] ?? ''));
+        $username = trim((string) ($data['username'] ?? ''));
+        $password = (string) ($data['password'] ?? '');
+
+        if ($fullName === '' || mb_strlen($fullName) > 150) {
+            $errors['nombre_completo'] = 'Es obligatorio y debe tener máximo 150 caracteres.';
+        }
+        if ($username === '' || mb_strlen($username) > 50) {
+            $errors['username'] = 'Es obligatorio y debe tener máximo 50 caracteres.';
+        }
+        if (mb_strlen($password) < 8) {
+            $errors['password'] = 'Debe tener al menos 8 caracteres.';
+        }
+
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+
+        try {
+            $eloquent = $this->container->get('eloquent');
+            $administrador = $eloquent->connection()->transaction(
+                static function () use ($fullName, $username, $password): AdministradorModel {
+                    $roleId = User::query()
+                        ->from('roles')
+                        ->where('nombre', 'Admin')
+                        ->value('id');
+
+                    if ($roleId === null) {
+                        throw new \RuntimeException('El rol Admin no está configurado.');
+                    }
+
+                    $user = User::create([
+                        'username' => $username,
+                        'password' => password_hash($password, PASSWORD_DEFAULT),
+                        'rol_id' => $roleId,
+                        'activo' => true,
+                    ]);
+
+                    return AdministradorModel::create([
+                        'usuario_id' => $user->id,
+                        'nombre_completo' => $fullName,
+                    ]);
+                }
+            );
+        } catch (QueryException $exception) {
+            if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
+                return $this->json($response, ['error' => 'El nombre de usuario ya está registrado.'], 409);
+            }
+
+            throw $exception;
+        }
+
+        return $this->json($response, ['data' => $administrador->toArray()], 201);
     }
 
     public function delete(Request $request, Response $response, array $args): Response {
