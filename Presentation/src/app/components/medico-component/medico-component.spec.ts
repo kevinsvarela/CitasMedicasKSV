@@ -8,6 +8,8 @@ import { MedicoService } from '../../shared/services/medico-service';
 import { PrintService } from '../../shared/services/print.service';
 import { FrmMedico } from '../forms/frm-medico/frm-medico';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
+import { UsuarioService } from '../../shared/services/usuario-service';
 import { MedicoCreateInput, MedicoModel } from '../../shared/models/medico-model';
 
 /** Doble de MedicoService: los httpResource se sustituyen por signals controlables desde el test. */
@@ -54,6 +56,7 @@ describe('MedicoComponent', () => {
     telefono: '8888-1234',
   };
   const filtroVacio = { nombre: '', cedula: '', especialidad: '' };
+  const srvUsuario = { resetearPassword: vi.fn() };
 
   /** Hace que la próxima llamada a dialog.open devuelva un diálogo que se cierra con `resultado`. */
   const cerrarDialogoCon = (resultado: unknown) =>
@@ -63,6 +66,7 @@ describe('MedicoComponent', () => {
 
   beforeEach(async () => {
     srvMedico = crearMedicoServiceFalso();
+    srvUsuario.resetearPassword.mockReset();
     srvPrint = { print: vi.fn() };
 
     await TestBed.configureTestingModule({
@@ -70,6 +74,7 @@ describe('MedicoComponent', () => {
       providers: [
         { provide: MedicoService, useValue: srvMedico },
         { provide: PrintService, useValue: srvPrint },
+        { provide: UsuarioService, useValue: srvUsuario },
       ],
     }).compileComponents();
 
@@ -340,6 +345,45 @@ describe('MedicoComponent', () => {
       expect(consoleError).toHaveBeenCalledWith('No se pudo buscar el médico con ID 99:', expect.any(Error));
       expect(alerta).toHaveBeenCalledWith('No se pudo cargar el médico');
       expect(dialogOpen).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('resetear contraseña', () => {
+    it('abre el diálogo con el nombre y resetea con la contraseña temporal', () => {
+      srvUsuario.resetearPassword.mockReturnValue(of({}));
+      cerrarDialogoCon('Temporal1');
+
+      component.onResetPassw({ ...medico, usuario_id: 7 });
+
+      expect(dialogOpen).toHaveBeenCalledWith(
+        FrmResetPassword,
+        expect.objectContaining({ data: { nombre: 'Ana Médica' } }),
+      );
+      expect(srvUsuario.resetearPassword).toHaveBeenCalledWith(7, 'Temporal1');
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'check', texto: 'Contraseña reseteada' }) }),
+      );
+    });
+
+    it('no resetea si se cancela el diálogo', () => {
+      cerrarDialogoCon(false);
+
+      component.onResetPassw({ ...medico, usuario_id: 7 });
+
+      expect(srvUsuario.resetearPassword).not.toHaveBeenCalled();
+    });
+
+    it('avisa cuando no se puede resetear', () => {
+      srvUsuario.resetearPassword.mockReturnValue(throwError(() => ({ status: 500 })));
+      cerrarDialogoCon('Temporal1');
+
+      component.onResetPassw({ ...medico, usuario_id: 7 });
+
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'error', texto: 'No se pudo resetear la contraseña' }) }),
+      );
     });
   });
 
