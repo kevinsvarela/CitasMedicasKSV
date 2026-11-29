@@ -30,6 +30,7 @@ ENV_FILE=/var/www/html/.env
     echo "API_DATA='${API_DATA:-http://webdatos/api}'"
     echo "API_TIMEOUT='${API_TIMEOUT:-5}'"
     echo "JWT_TTL='${JWT_TTL:-3600}'"
+    echo "CITAS_HORAS_MIN_CANCELACION='${CITAS_HORAS_MIN_CANCELACION:-24}'"
     [ -n "$CORS_ALLOWED_ORIGINS" ] && echo "CORS_ALLOWED_ORIGINS='${CORS_ALLOWED_ORIGINS}'"
     [ -n "$INTERNAL_KEY" ] && echo "INTERNAL_KEY='${INTERNAL_KEY}'"
     true
