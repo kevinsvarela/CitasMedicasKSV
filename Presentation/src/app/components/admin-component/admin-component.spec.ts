@@ -10,6 +10,7 @@ import { AdministradorModel } from '../../shared/models/administrador-model';
 import { User } from '../../shared/models/user-model';
 import { Roles } from '../../shared/models/roles';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmAdministrador } from '../forms/frm-administrador/frm-administrador';
 
 function crearAdministradorServiceFalso() {
   return {
@@ -17,8 +18,16 @@ function crearAdministradorServiceFalso() {
       value: signal<{ data: AdministradorModel[]; pagination?: { offset: number; limit: number; total: number } } | undefined>(undefined),
       isLoading: signal(false),
     },
+    administradorPorId: {
+      value: signal<{ data: AdministradorModel | null } | undefined>(undefined),
+      status: signal('idle'),
+      error: signal<unknown>(undefined),
+      reload: vi.fn(),
+    },
     filtrar: vi.fn(),
     cambiarPagina: vi.fn(),
+    buscarPorId: vi.fn(),
+    guardar: vi.fn(),
     eliminar: vi.fn(),
   };
 }
@@ -107,14 +116,90 @@ describe('AdminComponent', () => {
     });
   });
 
+  describe('crear y editar', () => {
+    const iconos = (fila: HTMLElement) =>
+      Array.from(fila.querySelectorAll('button mat-icon') as NodeListOf<HTMLElement>).map((i) => i.textContent?.trim());
+
+    it('muestra el botón para crear y el de editar en cada fila', () => {
+      srvAdministrador.administradores.value.set({ data: [yo, otro] });
+      fixture.detectChanges();
+
+      const filas = fixture.nativeElement.querySelectorAll('tbody tr');
+      expect(fixture.nativeElement.querySelector('th button')).not.toBeNull();
+      expect(iconos(filas[0])).toEqual(['edit']);
+      expect(iconos(filas[1])).toEqual(['edit', 'delete']);
+    });
+
+    it('onCreate() abre el formulario y guarda sin id', () => {
+      const datos = { nombre_completo: 'Laura Patricia Solano', username: 'admin123', password: 'Clave123#' };
+      srvAdministrador.guardar.mockReturnValue(of({}));
+      srvAdministrador.filtrar.mockClear();
+      cerrarDialogoCon(datos);
+
+      component.onCreate();
+
+      expect(dialogOpen).toHaveBeenCalledWith(
+        FrmAdministrador,
+        expect.objectContaining({ data: expect.objectContaining({ title: 'Nuevo Administrativo' }) }),
+      );
+      expect(srvAdministrador.guardar).toHaveBeenCalledWith(datos, undefined);
+      expect(srvAdministrador.filtrar).toHaveBeenCalled();
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'check', texto: 'Administrativo creado' }) }),
+      );
+    });
+
+    it('onEdit() busca el administrativo y abre el formulario con sus datos', () => {
+      srvAdministrador.guardar.mockReturnValue(of({}));
+      cerrarDialogoCon({ nombre_completo: 'Luis Admin Mora' });
+
+      component.onEdit(2);
+      expect(srvAdministrador.buscarPorId).toHaveBeenCalledWith(2);
+
+      srvAdministrador.administradorPorId.value.set({ data: otro });
+      srvAdministrador.administradorPorId.status.set('resolved');
+      TestBed.tick();
+
+      expect(dialogOpen).toHaveBeenCalledWith(
+        FrmAdministrador,
+        expect.objectContaining({ data: expect.objectContaining({ title: 'Editar Administrativo', data: otro }) }),
+      );
+      expect(srvAdministrador.guardar).toHaveBeenCalledWith({ nombre_completo: 'Luis Admin Mora' }, 2);
+    });
+
+    it('onEdit() del mismo administrativo recarga la consulta', () => {
+      component.onEdit(2);
+      component.onEdit(2);
+
+      expect(srvAdministrador.administradorPorId.reload).toHaveBeenCalledTimes(1);
+    });
+
+    it('muestra el mensaje del API cuando no se puede guardar', () => {
+      srvAdministrador.guardar.mockReturnValue(
+        throwError(() => ({ status: 409, error: { error: 'El nombre de usuario ya está registrado.' } })),
+      );
+      cerrarDialogoCon({ nombre_completo: 'Laura Patricia Solano', username: 'admin001', password: 'Clave123#' });
+
+      component.onCreate();
+
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'error', texto: 'El nombre de usuario ya está registrado.' }) }),
+      );
+    });
+  });
+
   describe('eliminar', () => {
     it('no muestra el botón eliminar en la fila del usuario de la sesión', () => {
       srvAdministrador.administradores.value.set({ data: [yo, otro] });
       fixture.detectChanges();
 
+      const eliminar = (fila: HTMLElement) =>
+        Array.from(fila.querySelectorAll('mat-icon') as NodeListOf<HTMLElement>).some((i) => i.textContent?.trim() === 'delete');
       const filas = fixture.nativeElement.querySelectorAll('tbody tr');
-      expect(filas[0].querySelector('button')).toBeNull();
-      expect(filas[1].querySelector('button')).not.toBeNull();
+      expect(eliminar(filas[0])).toBe(false);
+      expect(eliminar(filas[1])).toBe(true);
     });
 
     it('pide confirmación, elimina y refresca el listado', () => {

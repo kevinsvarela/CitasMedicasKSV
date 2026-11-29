@@ -10,9 +10,10 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { form, FormField } from '@angular/forms/signals';
 import { AdministradorService } from '../../shared/services/administrador-service';
-import { AdministradorModel } from '../../shared/models/administrador-model';
+import { AdministradorCreateInput, AdministradorModel } from '../../shared/models/administrador-model';
 import { AuthService } from '../../shared/services/auth.service';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmAdministrador } from '../forms/frm-administrador/frm-administrador';
 type FilterForm = {
   nombre: string;
 };
@@ -25,6 +26,7 @@ type FilterForm = {
   templateUrl: './admin-component.html',
 })
 export class AdminComponent implements OnInit {
+  buscarID = signal<number | null>(null);
   filtro : { nombre: string } = { nombre: '' };
   displayedColumns: string[] = [
     'id',
@@ -57,6 +59,23 @@ export class AdminComponent implements OnInit {
         this.dataSource.set(respuesta.data);
       }
     });
+
+    effect(() => {
+      const id = this.buscarID();
+      const respuesta = this.srvAdministrador.administradorPorId;
+
+      if (id === null) {
+        return;
+      }
+
+      if (respuesta.status() === 'resolved') {
+        const administrador = respuesta.value()?.data;
+
+        this.mostrarDialogo('Editar Administrativo', administrador!, id);
+      } else if (respuesta.status() === 'error') {
+        this.alertar('error', 'No se pudo cargar el administrativo', ' Aceptar ');
+      }
+    });
   }
   private resetearFiltro() {
     this.filtro = { nombre: '' };
@@ -82,13 +101,58 @@ export class AdminComponent implements OnInit {
     });
   }
   private mensajeError(error: any, mensaje: string): string {
-    return typeof error?.error?.error === 'string' ? error.error.error : mensaje;
+    const cuerpo = error?.error;
+    if (typeof cuerpo?.error === 'string') {
+      return cuerpo.error;
+    }
+    const errores = cuerpo?.errors ? Object.values(cuerpo.errors) : [];
+    return errores.length > 0 ? String(errores[0]) : mensaje;
   }
 
   esUsuarioActual(administrador: AdministradorModel): boolean {
     return String(administrador.usuario_id) === String(this.authService.userActualS().id);
   }
 
+  public mostrarDialogo(titulo: string, datos?: AdministradorModel, id?: number) {
+    const dialogRef = this.dialog.open<FrmAdministrador, unknown, AdministradorCreateInput | false | undefined>(FrmAdministrador, {
+      width: '50vw',
+      maxWidth: '35rem',
+      data: {
+        title: titulo,
+        data: datos
+      },
+      disableClose : true
+    });
+    dialogRef.afterClosed().subscribe((administrador) => {
+      if (administrador === undefined || administrador === false) {
+        return;
+      }
+
+      this.srvAdministrador.guardar(administrador, id).subscribe({
+        complete: () => {
+          this.filtrarAdministradores();
+          this.alertar('check', id === undefined ? 'Administrativo creado' : 'Administrativo actualizado', ' Aceptar ');
+        },
+        error: (error) => {
+          this.alertar('error', this.mensajeError(error, 'No se pudo guardar el administrativo'), ' Aceptar ');
+        },
+      });
+    });
+  }
+
+  onCreate() {
+    this.buscarID.set(null);
+
+    this.mostrarDialogo('Nuevo Administrativo');
+  }
+  onEdit(id: number) {
+    if (this.buscarID() === id) {
+      this.srvAdministrador.administradorPorId.reload();
+    }
+    this.buscarID.set(id);
+
+    this.srvAdministrador.buscarPorId(id);
+  }
   onDelete(id: number) {
     const dialogRef = this.dialog.open(DialogoGeneral, {
       width: '30vw',
