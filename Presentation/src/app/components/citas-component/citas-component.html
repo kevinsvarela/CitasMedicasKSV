@@ -35,8 +35,13 @@
             </mat-form-field>
 
             <mat-form-field class="example-full-width">
-              <mat-label>Fecha</mat-label>
-              <input matInput type="date" [formField]="frmFilter.fecha" (change)="onFilterChange();">
+              <mat-label>Desde</mat-label>
+              <input matInput type="date" [formField]="frmFilter.fecha_desde" (change)="onFilterChange();">
+            </mat-form-field>
+
+            <mat-form-field class="example-full-width">
+              <mat-label>Hasta</mat-label>
+              <input matInput type="date" [formField]="frmFilter.fecha_hasta" (change)="onFilterChange();">
             </mat-form-field>
 
         </mat-panel-description>

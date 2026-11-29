@@ -51,7 +51,7 @@ describe('CitaService', () => {
     });
 
     it('hace GET a /citas/filter/0/5 con los parámetros del filtro', () => {
-      service.filtrar({ paciente: 'Ana', medico: 'Luis', estado: 'Programada', fecha: '2026-12-01' });
+      service.filtrar({ paciente: 'Ana', medico: 'Luis', estado: 'Programada', fecha_desde: '2026-12-01', fecha_hasta: '2026-12-31' });
       TestBed.tick();
 
       const req = httpTesting.expectOne((r) => r.url === `${API}/citas/filter/0/5`);
@@ -59,7 +59,8 @@ describe('CitaService', () => {
       expect(req.request.params.get('paciente')).toBe('Ana');
       expect(req.request.params.get('medico')).toBe('Luis');
       expect(req.request.params.get('estado')).toBe('Programada');
-      expect(req.request.params.get('fecha')).toBe('2026-12-01');
+      expect(req.request.params.get('fecha_desde')).toBe('2026-12-01');
+      expect(req.request.params.get('fecha_hasta')).toBe('2026-12-31');
       req.flush(respuestaLista);
     });
 

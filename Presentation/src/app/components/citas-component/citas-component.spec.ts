@@ -63,7 +63,7 @@ describe('CitasComponent', () => {
     fecha_hora: '2999-12-01 09:00:00',
     motivo: 'Control',
   };
-  const filtroVacio = { paciente: '', medico: '', estado: '', fecha: '' };
+  const filtroVacio = { paciente: '', medico: '', estado: '', fecha_desde: '', fecha_hasta: '' };
 
   const cerrarDialogoCon = (resultado: unknown) =>
     dialogOpen.mockReturnValueOnce({ afterClosed: () => of(resultado) } as unknown as MatDialogRef<unknown>);
@@ -228,18 +228,20 @@ describe('CitasComponent', () => {
   });
 
   describe('panel de filtro', () => {
-    it('onFilterChange() envía paciente, médico, estado y fecha al servicio', () => {
+    it('onFilterChange() envía paciente, médico, estado y rango de fechas al servicio', () => {
       srvCita.filtrar.mockClear();
-      component.objFilter.set({ paciente: 'Ana', medico: 'Luis', estado: 'Programada', fecha: '2026-12-01' });
+      component.objFilter.set({ paciente: 'Ana', medico: 'Luis', estado: 'Programada', fecha_desde: '2026-12-01', fecha_hasta: '2026-12-31' });
 
       component.onFilterChange();
 
-      expect(srvCita.filtrar).toHaveBeenCalledWith({ paciente: 'Ana', medico: 'Luis', estado: 'Programada', fecha: '2026-12-01' });
+      expect(srvCita.filtrar).toHaveBeenCalledWith({
+        paciente: 'Ana', medico: 'Luis', estado: 'Programada', fecha_desde: '2026-12-01', fecha_hasta: '2026-12-31',
+      });
     });
 
     it('onFilterClose() reinicia el filtro y cierra el panel', () => {
       component.panelFilterState.set(true);
-      component.objFilter.set({ paciente: 'Ana', medico: '', estado: '', fecha: '' });
+      component.objFilter.set({ paciente: 'Ana', medico: '', estado: '', fecha_desde: '', fecha_hasta: '' });
       component.onFilterChange();
       srvCita.filtrar.mockClear();
 

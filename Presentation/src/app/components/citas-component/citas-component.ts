@@ -20,7 +20,8 @@ type FilterForm = {
   paciente: string;
   medico: string;
   estado: string;
-  fecha: string;
+  fecha_desde: string;
+  fecha_hasta: string;
 };
 @Component({
   imports: [MatCardModule, MatButtonModule, MatIconModule, MatTableModule, 
@@ -32,7 +33,7 @@ type FilterForm = {
 })
 export class CitasComponent implements OnInit {
   buscarID = signal<number | null>(null);
-  filtro : { paciente: string; medico: string; estado: string; fecha: string } = { paciente: '', medico: '', estado: '', fecha: '' };
+  filtro : { paciente: string; medico: string; estado: string; fecha_desde: string; fecha_hasta: string } = { paciente: '', medico: '', estado: '', fecha_desde: '', fecha_hasta: '' };
   displayedColumns: string[] = [
     'id',
     'fecha_hora',
@@ -66,14 +67,16 @@ export class CitasComponent implements OnInit {
     paciente : '',
     medico : '',
     estado : '',
-    fecha : ''
+    fecha_desde : '',
+    fecha_hasta : ''
   });
 
   frmFilter = form(this.objFilter, (s) => {
     s.paciente;
     s.medico;
     s.estado;
-    s.fecha;
+    s.fecha_desde;
+    s.fecha_hasta;
   });  
 
 
@@ -105,7 +108,7 @@ export class CitasComponent implements OnInit {
     });
   }
   private resetearFiltro() {
-    this.filtro = { paciente: '', medico: '', estado: '', fecha: '' };
+    this.filtro = { paciente: '', medico: '', estado: '', fecha_desde: '', fecha_hasta: '' };
     this.filtrarCitas();
   }
   private filtrarCitas() {
@@ -283,7 +286,8 @@ export class CitasComponent implements OnInit {
     this.filtro.paciente = this.objFilter().paciente;
     this.filtro.medico = this.objFilter().medico;
     this.filtro.estado = this.objFilter().estado;
-    this.filtro.fecha = this.objFilter().fecha;
+    this.filtro.fecha_desde = this.objFilter().fecha_desde;
+    this.filtro.fecha_hasta = this.objFilter().fecha_hasta;
     this.filtrarCitas();
   }
 
