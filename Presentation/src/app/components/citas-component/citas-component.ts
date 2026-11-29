@@ -158,6 +158,9 @@ export class CitasComponent implements OnInit {
       && (this.esAdmin() || this.esMedico())
       && new Date(cita.fecha_hora.replace(' ', 'T')) <= new Date();
   }
+  puedeEliminar(cita: CitaModel): boolean {
+    return cita.estado === 'Cancelada' && this.esAdmin();
+  }
 
   public mostrarDialogo(titulo: string, datos?: CitaModel, info?: boolean, id?: number) {
     const dialogRef = this.dialog.open<FrmCita, unknown, CitaCreateInput | false | undefined>(FrmCita, {

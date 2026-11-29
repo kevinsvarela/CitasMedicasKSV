@@ -133,19 +133,19 @@ describe('CitasComponent', () => {
   });
 
   describe('permisos por rol', () => {
-    it('el Admin ve crear, editar, cancelar y eliminar en una cita futura', () => {
+    it('el Admin ve crear, editar y cancelar en una cita futura', () => {
       srvCita.citas.value.set({ data: [cita] });
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector('th button')).not.toBeNull();
-      expect(iconosFila()).toEqual(['info', 'edit', 'event_busy', 'delete']);
+      expect(iconosFila()).toEqual(['info', 'edit', 'event_busy']);
     });
 
     it('marcar como atendida solo aparece cuando ya pasó la fecha y hora de la cita', () => {
       srvCita.citas.value.set({ data: [citaPasada] });
       fixture.detectChanges();
 
-      expect(iconosFila()).toEqual(['info', 'edit', 'task_alt', 'event_busy', 'delete']);
+      expect(iconosFila()).toEqual(['info', 'edit', 'task_alt', 'event_busy']);
     });
 
     it('el Médico no crea, no edita ni elimina, pero marca como atendida y cancela', async () => {
@@ -158,11 +158,14 @@ describe('CitasComponent', () => {
       expect(iconosFila()).toEqual(['info', 'task_alt', 'event_busy']);
     });
 
-    it.each([['Completada'], ['Cancelada']])('una cita %s no se puede modificar, cancelar ni marcar como atendida', (estado) => {
+    it.each([
+      ['Completada', ['info']],
+      ['Cancelada', ['info', 'delete']],
+    ])('una cita %s no se puede modificar, cancelar ni marcar como atendida', (estado, iconos) => {
       srvCita.citas.value.set({ data: [{ ...citaPasada, estado: estado as CitaModel['estado'] }] });
       fixture.detectChanges();
 
-      expect(iconosFila()).toEqual(['info', 'delete']);
+      expect(iconosFila()).toEqual(iconos);
     });
 
     it('el Paciente crea, edita y cancela sus citas programadas, sin cambiar estado ni eliminar', async () => {
