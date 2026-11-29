@@ -216,12 +216,21 @@ class Paciente {
             }
 
             // Verificar si el paciente tiene citas asignadas
+            $programadas = $eloquent->table('citas')
+                ->where('paciente_id', $paciente->id)
+                ->where('estado', 'Programada')
+                ->count();
+
+            if ($programadas > 0) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas programadas.'], 409);
+            }
+
             $citasCount = $eloquent->table('citas')
                 ->where('paciente_id', $paciente->id)
                 ->count();
 
             if ($citasCount > 0) {
-                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas asignadas.'], 409);
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene historial de citas.'], 409);
             }
 
             $eloquent->connection()->transaction(static function () use ($paciente): void {
