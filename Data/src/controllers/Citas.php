@@ -6,7 +6,6 @@ namespace App\controllers;
 
 use Illuminate\Database\QueryException;
 use App\Models\CitasModel;
-use App\Models\PacienteModel;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -32,16 +31,6 @@ class Citas
         }
         if ($reason !== null && mb_strlen($reason) > 500) {
             return $this->json($response, ['error' => 'El motivo debe tener máximo 500 caracteres.'], 422);
-        }
-
-        if (isset($data['paciente_usuario_id'])) {
-            $paciente = PacienteModel::query()
-                ->where('usuario_id', $data['paciente_usuario_id'])
-                ->first();
-            if ($paciente === null) {
-                return $this->json($response, ['error' => 'El usuario no tiene un paciente asociado.'], 422);
-            }
-            $patientId = $paciente->id;
         }
 
         if (
