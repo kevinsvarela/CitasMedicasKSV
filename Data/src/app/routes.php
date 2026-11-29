@@ -30,6 +30,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->get('/filter/{offset}/{limit}', Administrador::class . ':filter');
         $endpoint->get('/{id}', Administrador::class . ':read');
         $endpoint->post('', Administrador::class . ':create');
+        $endpoint->put('/{id}', Administrador::class . ':update');
         $endpoint->delete('/{id}', Administrador::class . ':delete');
     });
     $api->group('/medicos', function(RouteCollectorProxy $endpoint) {

@@ -135,6 +135,29 @@ class Administrador {
         return $this->json($response, ['data' => $administrador->toArray()], 201);
     }
 
+    public function update(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+        $administrador = AdministradorModel::find($args['id'] ?? null);
+
+        if ($administrador === null) {
+            return $this->json($response, ['error' => 'Administrativo no encontrado.'], 404);
+        }
+
+        $data = $request->getParsedBody();
+        $data = is_array($data) ? $data : [];
+
+        if (isset($data['nombre_completo'])) {
+            $fullName = trim((string) $data['nombre_completo']);
+            if ($fullName === '' || mb_strlen($fullName) > 150) {
+                return $this->json($response, ['error' => 'Nombre completo inválido.'], 422);
+            }
+            $administrador->nombre_completo = $fullName;
+        }
+        $administrador->save();
+
+        return $this->json($response, ['data' => $administrador->toArray()], 200);
+    }
+
     public function delete(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $administrador = AdministradorModel::find($args['id'] ?? null);
