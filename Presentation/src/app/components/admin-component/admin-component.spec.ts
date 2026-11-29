@@ -11,6 +11,8 @@ import { User } from '../../shared/models/user-model';
 import { Roles } from '../../shared/models/roles';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmAdministrador } from '../forms/frm-administrador/frm-administrador';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
+import { UsuarioService } from '../../shared/services/usuario-service';
 
 function crearAdministradorServiceFalso() {
   return {
@@ -41,18 +43,21 @@ describe('AdminComponent', () => {
 
   const yo: AdministradorModel = { id: 1, usuario_id: 7, nombre_completo: 'Ana Admin', username: 'admin001' };
   const otro: AdministradorModel = { id: 2, usuario_id: 8, nombre_completo: 'Luis Admin', username: 'admin002' };
+  const srvUsuario = { resetearPassword: vi.fn() };
 
   const cerrarDialogoCon = (resultado: unknown) =>
     dialogOpen.mockReturnValueOnce({ afterClosed: () => of(resultado) } as unknown as MatDialogRef<unknown>);
 
   beforeEach(async () => {
     srvAdministrador = crearAdministradorServiceFalso();
+    srvUsuario.resetearPassword.mockReset();
 
     await TestBed.configureTestingModule({
       imports: [AdminComponent],
       providers: [
         { provide: AdministradorService, useValue: srvAdministrador },
         { provide: AuthService, useValue: { userActualS: usuario } },
+        { provide: UsuarioService, useValue: srvUsuario },
       ],
     }).compileComponents();
 
@@ -127,7 +132,7 @@ describe('AdminComponent', () => {
       const filas = fixture.nativeElement.querySelectorAll('tbody tr');
       expect(fixture.nativeElement.querySelector('th button')).not.toBeNull();
       expect(iconos(filas[0])).toEqual(['edit']);
-      expect(iconos(filas[1])).toEqual(['edit', 'delete']);
+      expect(iconos(filas[1])).toEqual(['edit', 'delete', 'key']);
     });
 
     it('onCreate() abre el formulario y guarda sin id', () => {
@@ -186,6 +191,45 @@ describe('AdminComponent', () => {
       expect(dialogOpen).toHaveBeenLastCalledWith(
         DialogoGeneral,
         expect.objectContaining({ data: expect.objectContaining({ icono: 'error', texto: 'El nombre de usuario ya está registrado.' }) }),
+      );
+    });
+  });
+
+  describe('resetear contraseña', () => {
+    it('abre el diálogo con el nombre y resetea con la contraseña temporal', () => {
+      srvUsuario.resetearPassword.mockReturnValue(of({}));
+      cerrarDialogoCon('Temporal1');
+
+      component.onResetPassw({ ...otro, usuario_id: 7 });
+
+      expect(dialogOpen).toHaveBeenCalledWith(
+        FrmResetPassword,
+        expect.objectContaining({ data: { nombre: 'Luis Admin' } }),
+      );
+      expect(srvUsuario.resetearPassword).toHaveBeenCalledWith(7, 'Temporal1');
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'check', texto: 'Contraseña reseteada' }) }),
+      );
+    });
+
+    it('no resetea si se cancela el diálogo', () => {
+      cerrarDialogoCon(false);
+
+      component.onResetPassw({ ...otro, usuario_id: 7 });
+
+      expect(srvUsuario.resetearPassword).not.toHaveBeenCalled();
+    });
+
+    it('avisa cuando no se puede resetear', () => {
+      srvUsuario.resetearPassword.mockReturnValue(throwError(() => ({ status: 500 })));
+      cerrarDialogoCon('Temporal1');
+
+      component.onResetPassw({ ...otro, usuario_id: 7 });
+
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'error', texto: 'No se pudo resetear la contraseña' }) }),
       );
     });
   });

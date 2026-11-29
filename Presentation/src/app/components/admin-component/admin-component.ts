@@ -14,6 +14,8 @@ import { AdministradorCreateInput, AdministradorModel } from '../../shared/model
 import { AuthService } from '../../shared/services/auth.service';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmAdministrador } from '../forms/frm-administrador/frm-administrador';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
+import { UsuarioService } from '../../shared/services/usuario-service';
 type FilterForm = {
   nombre: string;
 };
@@ -37,6 +39,7 @@ export class AdminComponent implements OnInit {
   dataSource = signal<AdministradorModel[]>([]);
   srvAdministrador = inject(AdministradorService);
   private readonly authService = inject(AuthService);
+  private readonly srvUsuario = inject(UsuarioService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
   pageIndex = signal(0);
@@ -178,6 +181,28 @@ export class AdminComponent implements OnInit {
         },
         error: (error) => {
           this.alertar('error', this.mensajeError(error, 'No se pudo eliminar el administrativo'), ' Aceptar ');
+        },
+      });
+    });
+  }
+  onResetPassw(administrador: AdministradorModel) {
+    const dialogRef = this.dialog.open<FrmResetPassword, unknown, string | false | undefined>(FrmResetPassword, {
+      width: '30vw',
+      maxWidth: '25rem',
+      data: { nombre: administrador.nombre_completo },
+      disableClose : true
+    });
+    dialogRef.afterClosed().subscribe((nueva) => {
+      if (nueva === undefined || nueva === false) {
+        return;
+      }
+
+      this.srvUsuario.resetearPassword(Number(administrador.usuario_id), nueva).subscribe({
+        complete: () => {
+          this.alertar('check', 'Contraseña reseteada', ' Aceptar ');
+        },
+        error: () => {
+          this.alertar('error', 'No se pudo resetear la contraseña', ' Aceptar ');
         },
       });
     });
