@@ -93,8 +93,7 @@ final class Citas
 
     public function create(Request $request, Response $response, array $args): Response
     {
-        $session = $this->session($request);
-        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_PACIENTE], true)) {
+        if ($this->session($request)['rol_id'] !== self::ROL_ADMIN) {
             return $this->forbidden($response);
         }
 
@@ -104,21 +103,12 @@ final class Citas
             return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido.']], 422);
         }
 
-        $isPatient = $session['rol_id'] === self::ROL_PACIENTE;
-        if ($isPatient) {
-            unset($data['paciente_id']);
-        }
-
-        $errors = (new CitasValidator())->validateCreate($data, !$isPatient);
+        $errors = (new CitasValidator())->validateCreate($data);
         if ($errors !== []) {
             return $this->json($response, ['errors' => $errors], 422);
         }
 
-        $data = $this->normalize($data);
-        if ($isPatient) {
-            $data['paciente_usuario_id'] = $session['usuario_id'];
-        }
-        $body = json_encode($data, JSON_THROW_ON_ERROR);
+        $body = json_encode($this->normalize($data), JSON_THROW_ON_ERROR);
 
         try {
             $upstream = $this->container->get(DataService::class)->post('citas', $body);
@@ -132,8 +122,7 @@ final class Citas
 
     public function update(Request $request, Response $response, array $args): Response
     {
-        $session = $this->session($request);
-        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_PACIENTE], true)) {
+        if ($this->session($request)['rol_id'] !== self::ROL_ADMIN) {
             return $this->forbidden($response);
         }
 
@@ -150,17 +139,10 @@ final class Citas
             return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido.']], 422);
         }
 
-        if ($session['rol_id'] === self::ROL_PACIENTE && array_key_exists('paciente_id', $data)) {
-            return $this->json($response, ['error' => 'No puede cambiar el paciente de la cita.'], 403);
-        }
-
         try {
             $cita = $this->findCita($id);
             if ($cita === null) {
                 return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
-            }
-            if (!$this->canAccess($session, $cita)) {
-                return $this->forbidden($response);
             }
             if (($cita['estado'] ?? '') !== 'Programada') {
                 return $this->json($response, ['error' => 'Solo se pueden modificar citas programadas.'], 409);
@@ -184,7 +166,7 @@ final class Citas
     public function cancel(Request $request, Response $response, array $args): Response
     {
         $session = $this->session($request);
-        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_MEDICO, self::ROL_PACIENTE], true)) {
+        if (!in_array($session['rol_id'], [self::ROL_ADMIN, self::ROL_PACIENTE], true)) {
             return $this->forbidden($response);
         }
 
@@ -237,6 +219,10 @@ final class Citas
         $errors = $validator->validateEstado($data);
         if ($errors !== []) {
             return $this->json($response, ['errors' => $errors], 422);
+        }
+
+        if ($session['rol_id'] === self::ROL_MEDICO && $data['estado'] !== 'Completada') {
+            return $this->forbidden($response);
         }
 
         try {
