@@ -22,7 +22,26 @@ final class Citas
     {
     }
 
-    public function filter(Request $request, Response $response, array $args): Response
+    public function filter(Request $request, Response $response, array $args): Response{
+        if ($this->session($request)['rol_id'] !== self::ROL_ADMIN) {
+            return $this->forbidden($response);
+        }
+
+        $params = $request->getQueryParams();
+        unset($params['medico_usuario_id'], $params['paciente_usuario_id']);
+
+        try {
+            $path = 'citas/filter/' . rawurlencode((string) $args['offset']) . '/' . rawurlencode((string) $args['limit']);
+            $upstream = $this->container->get(DataService::class)->get($path, $params);
+            return $this->proxyResponse($response, $upstream);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos.'], 502);
+        }
+    }
+
+    public function misCitas(Request $request, Response $response, array $args): Response
     {
         $session = $this->session($request);
         $params = $request->getQueryParams();
@@ -32,12 +51,12 @@ final class Citas
             $params['medico_usuario_id'] = $session['usuario_id'];
         } elseif ($session['rol_id'] === self::ROL_PACIENTE) {
             $params['paciente_usuario_id'] = $session['usuario_id'];
-        } elseif ($session['rol_id'] !== self::ROL_ADMIN) {
+        } else {
             return $this->forbidden($response);
         }
 
         try {
-            $path = 'citas/filter/' . rawurlencode((string) $args['offset']) . '/' . rawurlencode((string) $args['limit']);
+            $path = 'citas/mis-citas/' . rawurlencode((string) $args['offset']) . '/' . rawurlencode((string) $args['limit']);
             $upstream = $this->container->get(DataService::class)->get($path, $params);
             return $this->proxyResponse($response, $upstream);
         } catch (ConnectException) {
