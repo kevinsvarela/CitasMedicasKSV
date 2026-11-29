@@ -1,8 +1,10 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { map } from 'rxjs';
 import { CitaCreateInput, CitaModel, EstadoCita } from '../models/cita-model';
 import { environment } from '../../../environments/environment';
+import { AuthService } from './auth.service';
+import { Roles } from '../models/roles';
 
 type ParametrosCita = Record<string, string | number | boolean>;
 const _SERVIDOR = environment.servidor;
@@ -25,6 +27,8 @@ export class CitaService {
   private readonly citaId = signal<number | null>(null);
   private readonly pagina = signal({ offset: 0, limit: 5 });
   private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
+  private readonly ruta = computed(() => Number(this.authService.userActualS().rol_id) === Roles.Admin ? 'filter' : 'mis-citas');
   
   readonly citas = httpResource<RespuestaCitas>(() => {
     const parametros = this.parametros();
@@ -34,7 +38,7 @@ export class CitaService {
     }
 
     return {
-      url:  `${_SERVIDOR}/citas/filter/${offset}/${limit}`,
+      url:  `${_SERVIDOR}/citas/${this.ruta()}/${offset}/${limit}`,
       params: parametros,
     };
   });
@@ -78,7 +82,7 @@ export class CitaService {
   }
 
   contar(parametros: ParametrosCita) {
-    return this.http.get<RespuestaCitas>(`${_SERVIDOR}/citas/filter/0/1`, { params: parametros })
+    return this.http.get<RespuestaCitas>(`${_SERVIDOR}/citas/${this.ruta()}/0/1`, { params: parametros })
       .pipe(map((respuesta) => respuesta.pagination.total));
   }
 }

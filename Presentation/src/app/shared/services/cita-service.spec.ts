@@ -1,16 +1,20 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CitaService } from './cita-service';
 import { CitaCreateInput, CitaModel } from '../models/cita-model';
 import { environment } from '../../../environments/environment';
+import { AuthService } from './auth.service';
+import { User } from '../models/user-model';
+import { Roles } from '../models/roles';
 
 const API = environment.servidor;
 
 describe('CitaService', () => {
   let service: CitaService;
   let httpTesting: HttpTestingController;
+  const usuario = signal(new User({ id: '1', username: 'admin001', rol_id: Roles.Admin }));
 
   const cita: CitaModel = {
     id: 1,
@@ -28,8 +32,13 @@ describe('CitaService', () => {
   const estabilizar = () => TestBed.inject(ApplicationRef).whenStable();
 
   beforeEach(() => {
+    usuario.set(new User({ id: '1', username: 'admin001', rol_id: Roles.Admin }));
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthService, useValue: { userActualS: usuario } },
+      ],
     });
     service = TestBed.inject(CitaService);
     httpTesting = TestBed.inject(HttpTestingController);
@@ -93,6 +102,16 @@ describe('CitaService', () => {
       TestBed.tick();
 
       httpTesting.expectOne((r) => r.url === `${API}/citas/filter/0/10`).flush(respuestaLista);
+    });
+
+    it.each([[Roles.Medico], [Roles.Paciente]])('con rol %i hace GET a /citas/mis-citas/0/5', (rol) => {
+      usuario.set(new User({ id: '2', username: 'usuario', rol_id: rol }));
+      service.filtrar({ estado: 'Programada' });
+      TestBed.tick();
+
+      const req = httpTesting.expectOne((r) => r.url === `${API}/citas/mis-citas/0/5`);
+      expect(req.request.params.get('estado')).toBe('Programada');
+      req.flush(respuestaLista);
     });
 
     it('pasa a estado error cuando el API falla', async () => {
@@ -191,6 +210,14 @@ describe('CitaService', () => {
       req.flush({ data: [cita], pagination: { offset: 0, limit: 1, total: 7 } });
 
       expect(total).toBe(7);
+    });
+
+    it('contar() usa /citas/mis-citas cuando el usuario no es Admin', () => {
+      usuario.set(new User({ id: '2', username: 'medico001', rol_id: Roles.Medico }));
+      service.contar({ estado: 'Programada' }).subscribe();
+
+      httpTesting.expectOne((r) => r.url === `${API}/citas/mis-citas/0/1`)
+        .flush({ data: [cita], pagination: { offset: 0, limit: 1, total: 2 } });
     });
 
     it('propaga el error del API al suscriptor', () => {
