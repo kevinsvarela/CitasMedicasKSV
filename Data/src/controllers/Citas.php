@@ -268,6 +268,18 @@ class Citas
         ], 200);
     }
 
+    public function misCitas(Request $request, Response $response, array $args): Response
+    {
+        $params = $request->getQueryParams();
+        $doctorUserId = filter_var($params['medico_usuario_id'] ?? null, FILTER_VALIDATE_INT);
+        $patientUserId = filter_var($params['paciente_usuario_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($doctorUserId === false && $patientUserId === false) {
+            return $this->json($response, ['error' => 'Debe indicar el usuario del médico o del paciente.'], 422);
+        }
+
+        return $this->filter($request, $response, $args);
+    }
+
     public function cancel(Request $request, Response $response, array $args): Response
     {
         $this->container->get('eloquent');
