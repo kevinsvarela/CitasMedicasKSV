@@ -194,6 +194,9 @@ export class CitasComponent implements OnInit {
     this.mostrarDialogo('Nueva Cita');
   }
   onEdit(id: number) {
+    if (this.buscarID() === id) {
+      this.srvCita.citaPorId.reload();
+    }
     this.buscarID.set(id);
 
     this.srvCita.buscarPorId(id);
