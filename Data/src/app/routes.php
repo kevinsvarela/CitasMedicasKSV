@@ -23,6 +23,10 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->post('/verify_token/{id}', Auth::class . ':verifyToken');
     });
    
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->patch('/password/{id}', Usuario::class . ':changePassword');
+        $endpoint->patch('/reset-password/{id}', Usuario::class . ':resetPassword');
+    });
     $api->group('/especialidades', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('', Especialidad::class . ':read');
     });
