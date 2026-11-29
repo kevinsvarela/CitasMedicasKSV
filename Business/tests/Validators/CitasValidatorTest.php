@@ -250,6 +250,39 @@ final class CitasValidatorTest extends TestCase
         self::assertSame([], $this->validator->validateCambioEstado($appointment, 'Cancelada'));
     }
 
+    public function testAcceptsCancellingWithTheMinimumHoursInAdvance(): void
+    {
+        $appointment = ['estado' => 'Programada', 'fecha_hora' => '2026-10-02 08:00:00'];
+
+        self::assertSame([], $this->validator->validateCancelacion($appointment, 24));
+    }
+
+    public function testRejectsCancellingWithLessThanTheMinimumHours(): void
+    {
+        $appointment = ['estado' => 'Programada', 'fecha_hora' => '2026-10-02 07:59:00'];
+
+        self::assertSame(
+            'Solo se puede cancelar la cita con al menos 24 horas de anticipación.',
+            $this->validator->validateCancelacion($appointment, 24)['fecha_hora'] ?? null
+        );
+    }
+
+    public function testUsesTheConfiguredMinimumHours(): void
+    {
+        $appointment = ['estado' => 'Programada', 'fecha_hora' => '2026-10-02 10:00:00'];
+
+        self::assertSame([], $this->validator->validateCancelacion($appointment, 24));
+        self::assertArrayHasKey('fecha_hora', $this->validator->validateCancelacion($appointment, 48));
+    }
+
+    #[DataProvider('closedAppointmentProvider')]
+    public function testRejectsCancellingAnAppointmentThatIsNotScheduled(string $status): void
+    {
+        $appointment = ['estado' => $status, 'fecha_hora' => '2026-10-15 10:00:00'];
+
+        self::assertArrayHasKey('estado', $this->validator->validateCancelacion($appointment, 24));
+    }
+
     #[DataProvider('notCancelledAppointmentProvider')]
     public function testRejectsDeletingAnAppointmentThatIsNotCancelled(string $status): void
     {

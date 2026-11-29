@@ -191,8 +191,9 @@ final class Citas
             return $this->forbidden($response);
         }
 
+        $validator = new CitasValidator();
         $id = $args['id'] ?? null;
-        $errors = (new CitasValidator())->validateId($id);
+        $errors = $validator->validateId($id);
         if ($errors !== []) {
             return $this->json($response, ['errors' => $errors], 422);
         }
@@ -205,6 +206,12 @@ final class Citas
                 }
                 if (!$this->canAccess($session, $cita)) {
                     return $this->forbidden($response);
+                }
+
+                $horasMinimas = $this->container->get('config')->horas_min_cancelacion;
+                $errors = $validator->validateCancelacion($cita, $horasMinimas);
+                if ($errors !== []) {
+                    return $this->json($response, ['errors' => $errors], 409);
                 }
             }
 

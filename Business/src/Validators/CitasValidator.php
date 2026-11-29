@@ -127,6 +127,24 @@ final class CitasValidator
         return [];
     }
 
+    public function validateCancelacion(array $cita, int $horasMinimas): array
+    {
+        if (($cita['estado'] ?? null) !== 'Programada') {
+            return ['estado' => 'Solo se pueden cancelar citas programadas.'];
+        }
+
+        $fechaHora = \DateTimeImmutable::createFromFormat(
+            '!Y-m-d H:i:s',
+            trim((string) ($cita['fecha_hora'] ?? '')),
+            new \DateTimeZone(self::ZONA_HORARIA)
+        );
+        if ($fechaHora === false || $fechaHora < $this->now->modify("+{$horasMinimas} hours")) {
+            return ['fecha_hora' => "Solo se puede cancelar la cita con al menos {$horasMinimas} horas de anticipación."];
+        }
+
+        return [];
+    }
+
     public function validateEliminacion(array $cita): array
     {
         if (($cita['estado'] ?? null) !== 'Cancelada') {
