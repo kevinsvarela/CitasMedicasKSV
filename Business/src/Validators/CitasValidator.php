@@ -26,7 +26,7 @@ final class CitasValidator
         return [];
     }
 
-    public function validateCreate(array $data, bool $requirePatient = true): array
+    public function validateCreate(array $data): array
     {
         $errors = [];
         $allowedFields = ['paciente_id', 'medico_id', 'fecha_hora', 'motivo'];
@@ -35,8 +35,7 @@ final class CitasValidator
             $errors[$field] = 'Este campo no se puede enviar al crear una cita.';
         }
 
-        $requiredIds = $requirePatient ? ['paciente_id', 'medico_id'] : ['medico_id'];
-        foreach ($requiredIds as $field) {
+        foreach (['paciente_id', 'medico_id'] as $field) {
             $validatedId = filter_var($data[$field] ?? null, FILTER_VALIDATE_INT);
             if ($validatedId === false || $validatedId < 1) {
                 $errors[$field] = 'Debe ser un entero positivo.';

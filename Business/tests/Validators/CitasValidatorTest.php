@@ -105,28 +105,12 @@ final class CitasValidatorTest extends TestCase
         ];
     }
 
-    public function testAcceptsAnAppointmentWithoutPatientWhenNotRequired(): void
-    {
-        $appointment = $this->validAppointment();
-        unset($appointment['paciente_id']);
-
-        self::assertSame([], $this->validator->validateCreate($appointment, false));
-    }
-
-    public function testRequiresPatientByDefault(): void
+    public function testRequiresThePatient(): void
     {
         $appointment = $this->validAppointment();
         unset($appointment['paciente_id']);
 
         self::assertArrayHasKey('paciente_id', $this->validator->validateCreate($appointment));
-    }
-
-    public function testStillRequiresDoctorWhenPatientIsNotRequired(): void
-    {
-        $appointment = $this->validAppointment();
-        unset($appointment['paciente_id'], $appointment['medico_id']);
-
-        self::assertArrayHasKey('medico_id', $this->validator->validateCreate($appointment, false));
     }
 
     #[DataProvider('validStatusProvider')]
