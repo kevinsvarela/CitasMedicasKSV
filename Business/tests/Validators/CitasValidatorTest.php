@@ -250,6 +250,28 @@ final class CitasValidatorTest extends TestCase
         self::assertSame([], $this->validator->validateCambioEstado($appointment, 'Cancelada'));
     }
 
+    #[DataProvider('notCancelledAppointmentProvider')]
+    public function testRejectsDeletingAnAppointmentThatIsNotCancelled(string $status): void
+    {
+        self::assertSame(
+            'Solo se pueden eliminar citas canceladas.',
+            $this->validator->validateEliminacion(['estado' => $status])['estado'] ?? null
+        );
+    }
+
+    public static function notCancelledAppointmentProvider(): array
+    {
+        return [
+            'scheduled' => ['Programada'],
+            'completed' => ['Completada'],
+        ];
+    }
+
+    public function testAcceptsDeletingACancelledAppointment(): void
+    {
+        self::assertSame([], $this->validator->validateEliminacion(['estado' => 'Cancelada']));
+    }
+
     private function validAppointment(): array
     {
         return [

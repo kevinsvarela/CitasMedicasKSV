@@ -127,6 +127,15 @@ final class CitasValidator
         return [];
     }
 
+    public function validateEliminacion(array $cita): array
+    {
+        if (($cita['estado'] ?? null) !== 'Cancelada') {
+            return ['estado' => 'Solo se pueden eliminar citas canceladas.'];
+        }
+
+        return [];
+    }
+
     private function isFuture(string $value): bool
     {
         $dateTime = \DateTimeImmutable::createFromFormat(

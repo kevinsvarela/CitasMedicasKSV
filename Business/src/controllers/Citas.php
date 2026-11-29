@@ -271,13 +271,24 @@ final class Citas
             return $this->forbidden($response);
         }
 
+        $validator = new CitasValidator();
         $id = $args['id'] ?? null;
-        $errors = (new CitasValidator())->validateId($id);
+        $errors = $validator->validateId($id);
         if ($errors !== []) {
             return $this->json($response, ['errors' => $errors], 422);
         }
 
         try {
+            $cita = $this->findCita($id);
+            if ($cita === null) {
+                return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
+            }
+
+            $errors = $validator->validateEliminacion($cita);
+            if ($errors !== []) {
+                return $this->json($response, ['errors' => $errors], 409);
+            }
+
             $upstream = $this->container->get(DataService::class)->delete('citas/' . rawurlencode((string) $id));
             return $this->proxyResponse($response, $upstream);
         } catch (ConnectException) {
