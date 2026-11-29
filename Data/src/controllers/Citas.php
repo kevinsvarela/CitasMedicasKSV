@@ -207,7 +207,8 @@ class Citas
         $patient = trim((string) ($params['paciente'] ?? ''));
         $doctor = trim((string) ($params['medico'] ?? ''));
         $status = trim((string) ($params['estado'] ?? ''));
-        $date = trim((string) ($params['fecha'] ?? ''));
+        $dateFrom = trim((string) ($params['fecha_desde'] ?? ''));
+        $dateTo = trim((string) ($params['fecha_hasta'] ?? ''));
         $doctorUserId = filter_var($params['medico_usuario_id'] ?? null, FILTER_VALIDATE_INT);
         $patientUserId = filter_var($params['paciente_usuario_id'] ?? null, FILTER_VALIDATE_INT);
 
@@ -236,8 +237,11 @@ class Citas
         if (in_array($status, self::ESTADOS, true)) {
             $query->where('citas.estado', $status);
         }
-        if ($date !== '' && \DateTime::createFromFormat('Y-m-d', $date)) {
-            $query->whereDate('citas.fecha_hora', $date);
+        if ($dateFrom !== '' && \DateTime::createFromFormat('Y-m-d', $dateFrom)) {
+            $query->whereDate('citas.fecha_hora', '>=', $dateFrom);
+        }
+        if ($dateTo !== '' && \DateTime::createFromFormat('Y-m-d', $dateTo)) {
+            $query->whereDate('citas.fecha_hora', '<=', $dateTo);
         }
         if ($doctorUserId !== false && $doctorUserId !== null) {
             $query->where('medicos.usuario_id', $doctorUserId);
