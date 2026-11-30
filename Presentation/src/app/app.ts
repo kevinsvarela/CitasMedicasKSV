@@ -56,7 +56,4 @@ export class App {
   loggout(){
     this.authService.loggout();
   }
-/*   logeado() : boolean {
-    return this.authService.isLoggedIn(); //ponerlo directo en el html
-  } */
 }

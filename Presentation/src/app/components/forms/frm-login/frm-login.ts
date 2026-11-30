@@ -37,12 +37,7 @@ export class FrmLogin {
   {
     submission: {
       action: async () => {
-      //action: async f => {
-
-       //  console.log(f().value());
         this.login(this.objLogin());
-        //this.dialogRef.close(this.objLogin());
-
       }
     }
   }

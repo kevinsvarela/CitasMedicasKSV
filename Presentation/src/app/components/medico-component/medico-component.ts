@@ -138,7 +138,6 @@ export class MedicoComponent implements OnInit {
       this.srvMedico.guardar(medicoCreado, id).subscribe({
         complete: () => {
           this.resetearFiltro();
-          // alert(id === undefined ? 'Datos creados' : 'Datos actualizados');
           this.dialog.open(DialogoGeneral, {
             width: '30vw',
             maxWidth: '20rem',
@@ -148,10 +147,8 @@ export class MedicoComponent implements OnInit {
               textoAceptar: ' Aceptar '
             }
           });
-          // this.alertar('check', id === undefined ? 'Datos creados' : 'Datos actualizados', ' Aceptar '); hacer así
         },
         error: (error) => {
-          // console.error('No se pudo guardar el médico:', error);
           this.alertar('error', 'No se pudo guardar el médico', ' Aceptar ');
         },
       });
@@ -251,7 +248,6 @@ export class MedicoComponent implements OnInit {
     this.filtro.nombre = this.objFilter().nombre;
     this.filtro.especialidad = this.objFilter().especialidad;
     this.filtro.cedula = this.objFilter().licencia;
-    // console.log(this.filtro);
     this.filtrarMedicos();
   }
 

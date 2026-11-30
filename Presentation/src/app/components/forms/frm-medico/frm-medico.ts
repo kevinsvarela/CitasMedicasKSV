@@ -81,8 +81,6 @@ export class FrmMedico implements OnInit {
     minLength(s.nombre_completo, 11, {message: "El nombre debe tener al menos 11 caracteres"});
     maxLength(s.nombre_completo, 150, {message: "El nombre no puede tener más de 150 caracteres"});
     matchesPattern(s.nombre_completo, /^[A-Za-zÑñÁÉÍÓÚáéíóú]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóú]{2,}){1,3}$/, "Formato de nombre inválido");
-/*     pattern(s.nombre_completo, /^[A-Za-zÑñÁÉÍÓÚáéíóú]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóú]{2,}){1,3}$/, 
-      { message: "Formato de nombre inválido"}); */
     required(s.licencia, {message: "Licencia es requerida"});
     minLength(s.licencia, 8, {message: 'La licencia debe contener al menos 8 caracteres'});
     maxLength(s.licencia, 50, {message: 'La licencia no puede contener más de 50 caracteres'});
@@ -100,12 +98,10 @@ export class FrmMedico implements OnInit {
     }
 
     matchesPattern(s.telefono!, /^[2-9][0-9]{3}-[0-9]{4}$/, "Formato de teléfono inválido", true); // opcional, igual que en el backend
-    //pattern(s.telefono!, /^[2-9][0-9]{3}-[0-9]{4}$/, {message: 'Formato de teléfono inválido'});
 
   }, {
     submission: {
       action: async () => {
-        //console.log(this.objMedico());
         this.dialogRef.close({ ...this.objMedico(), especialidad_id: Number(this.objMedico().especialidad_id) });
       }
     }
