@@ -1,5 +1,11 @@
 export type EstadoCita = 'Programada' | 'Completada' | 'Cancelada';
 
+export const ETIQUETAS_ESTADO: Record<EstadoCita, string> = {
+  Programada: 'Programada',
+  Completada: 'Atendida',
+  Cancelada: 'Cancelada',
+};
+
 export interface CitaModel {
   id?: number;
   paciente_id: number;

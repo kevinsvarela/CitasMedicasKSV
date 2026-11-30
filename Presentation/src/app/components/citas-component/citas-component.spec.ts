@@ -124,6 +124,15 @@ describe('CitasComponent', () => {
       expect(filas[1].textContent).toContain('Luis Paciente');
     });
 
+    it('muestra el estado Completada como "Atendida"', () => {
+      srvCita.citas.value.set({ data: [{ ...citaPasada, estado: 'Completada' }] });
+      fixture.detectChanges();
+
+      const fila = fixture.nativeElement.querySelector('tbody tr') as HTMLElement;
+      expect(fila.textContent).toContain('Atendida');
+      expect(fila.textContent).not.toContain('Completada');
+    });
+
     it('muestra "Tabla vacía" mientras no hay respuesta del servicio', () => {
       expect(textoPagina()).toContain('Tabla vacía');
 

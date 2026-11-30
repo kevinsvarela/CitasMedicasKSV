@@ -4,7 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { CitaCreateInput, CitaModel } from '../../../shared/models/cita-model';
+import { CitaCreateInput, CitaModel, ETIQUETAS_ESTADO } from '../../../shared/models/cita-model';
 import { MedicoModel } from '../../../shared/models/medico-model';
 import { PacienteModel } from '../../../shared/models/paciente-model';
 import { MedicoService } from '../../../shared/services/medico-service';
@@ -53,6 +53,7 @@ export class FrmCita implements OnInit {
   readonly isEditing = this.data.data !== undefined;
   readonly info = this.data.info === true;
   readonly cita = this.data.data;
+  readonly etiquetas = ETIQUETAS_ESTADO;
   private readonly fechaOriginal = this.data.data ? this.aFormulario(this.data.data.fecha_hora) : '';
 
   objCita = signal<CitaForm>({

@@ -22,7 +22,7 @@
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Estado</mat-label>
-        <input matInput disabled [value]="cita?.estado ?? ''" />
+        <input matInput disabled [value]="cita?.estado ? etiquetas[cita.estado] : ''" />
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>Motivo</mat-label>

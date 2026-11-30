@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { CitaService } from '../../shared/services/cita-service';
-import { CitaCreateInput, CitaModel, EstadoCita } from '../../shared/models/cita-model';
+import { CitaCreateInput, CitaModel, ETIQUETAS_ESTADO, EstadoCita } from '../../shared/models/cita-model';
 import { FrmCita } from '../forms/frm-cita/frm-cita';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
@@ -45,6 +45,7 @@ export class CitasComponent implements OnInit {
     'botonera'
   ];
   readonly estados: EstadoCita[] = ['Programada', 'Completada', 'Cancelada'];
+  readonly etiquetas = ETIQUETAS_ESTADO;
   dataSource = signal<CitaModel[]>([]);
   srvCita = inject(CitaService);
   private readonly srvPrint = inject(PrintService);
@@ -270,7 +271,7 @@ export class CitasComponent implements OnInit {
       fila.fecha_hora,
       fila.paciente ?? '',
       fila.medico ?? '',
-      fila.estado ?? '',
+      fila.estado ? this.etiquetas[fila.estado] : '',
       fila.motivo ?? ''
     ]);
     this.srvPrint.print(columnas, filas, 'Listado de citas');

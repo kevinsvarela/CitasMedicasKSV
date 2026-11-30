@@ -29,7 +29,7 @@
               <select matNativeControl [formField]="frmFilter.estado" (change)="onFilterChange();">
                 <option value="">Todos</option>
                 @for (estado of estados; track estado) {
-                  <option [value]="estado">{{ estado }}</option>
+                  <option [value]="estado">{{ etiquetas[estado] }}</option>
                 }
               </select>
             </mat-form-field>
@@ -76,7 +76,7 @@
 
       <ng-container matColumnDef="estado">
         <th mat-header-cell *matHeaderCellDef> Estado </th>
-        <td mat-cell *matCellDef="let cita"> {{cita.estado}} </td>
+        <td mat-cell *matCellDef="let cita"> {{etiquetas[cita.estado]}} </td>
       </ng-container>
 
       <ng-container matColumnDef="motivo">
