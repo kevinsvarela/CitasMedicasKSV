@@ -289,6 +289,42 @@ final class CitasValidatorTest extends TestCase
         self::assertSame([], $this->validator->validateEliminacion(['estado' => 'Cancelada']));
     }
 
+    public function testAcceptsAFreeSchedule(): void
+    {
+        $citas = [['id' => 5, 'fecha_hora' => '2026-10-15 11:00:00', 'estado' => 'Programada']];
+
+        self::assertSame([], $this->validator->validateAgenda($citas, $citas, '2026-10-15 10:00:00'));
+    }
+
+    public function testRejectsADoctorWithAnotherScheduledAppointmentAtTheSameTime(): void
+    {
+        $citas = [['id' => 5, 'fecha_hora' => '2026-10-15 10:00:00', 'estado' => 'Programada']];
+
+        self::assertArrayHasKey('medico_id', $this->validator->validateAgenda($citas, [], '2026-10-15 10:00:00'));
+    }
+
+    public function testRejectsAPatientWithAnotherScheduledAppointmentAtTheSameTime(): void
+    {
+        $citas = [['id' => 5, 'fecha_hora' => '2026-10-15 10:00:00', 'estado' => 'Programada']];
+
+        self::assertArrayHasKey('paciente_id', $this->validator->validateAgenda([], $citas, '2026-10-15 10:00:00'));
+    }
+
+    #[DataProvider('closedAppointmentProvider')]
+    public function testIgnoresAppointmentsThatAreNotScheduled(string $status): void
+    {
+        $citas = [['id' => 5, 'fecha_hora' => '2026-10-15 10:00:00', 'estado' => $status]];
+
+        self::assertSame([], $this->validator->validateAgenda($citas, $citas, '2026-10-15 10:00:00'));
+    }
+
+    public function testIgnoresTheSameAppointmentWhenUpdating(): void
+    {
+        $citas = [['id' => 5, 'fecha_hora' => '2026-10-15 10:00:00', 'estado' => 'Programada']];
+
+        self::assertSame([], $this->validator->validateAgenda($citas, $citas, '2026-10-15 10:00:00', '5'));
+    }
+
     private function validAppointment(): array
     {
         return [

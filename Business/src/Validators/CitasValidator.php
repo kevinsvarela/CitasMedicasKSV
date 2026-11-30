@@ -144,6 +144,19 @@ final class CitasValidator
         return [];
     }
 
+    public function validateAgenda(array $citasMedico, array $citasPaciente, string $fechaHora, mixed $citaId = null): array
+    {
+        if ($this->hasConflict($citasMedico, $fechaHora, $citaId)) {
+            return ['medico_id' => 'El médico ya tiene una cita programada en ese horario.'];
+        }
+
+        if ($this->hasConflict($citasPaciente, $fechaHora, $citaId)) {
+            return ['paciente_id' => 'El paciente ya tiene una cita programada en ese horario.'];
+        }
+
+        return [];
+    }
+
     public function validateEliminacion(array $cita): array
     {
         if (($cita['estado'] ?? null) !== 'Cancelada') {
@@ -151,6 +164,21 @@ final class CitasValidator
         }
 
         return [];
+    }
+
+    private function hasConflict(array $citas, string $fechaHora, mixed $citaId): bool
+    {
+        foreach ($citas as $cita) {
+            if (
+                ($cita['estado'] ?? null) === 'Programada'
+                && trim((string) ($cita['fecha_hora'] ?? '')) === trim($fechaHora)
+                && (string) ($cita['id'] ?? '') !== (string) $citaId
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function isFuture(string $value): bool
