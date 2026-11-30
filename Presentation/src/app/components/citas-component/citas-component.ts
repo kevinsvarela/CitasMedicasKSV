@@ -45,7 +45,6 @@ export class CitasComponent implements OnInit {
     'botonera'
   ];
   readonly estados: EstadoCita[] = ['Programada', 'Completada', 'Cancelada'];
-  readonly etiquetas = ETIQUETAS_ESTADO;
   dataSource = signal<CitaModel[]>([]);
   srvCita = inject(CitaService);
   private readonly srvPrint = inject(PrintService);
@@ -169,6 +168,9 @@ export class CitasComponent implements OnInit {
   puedeCancelar(cita: CitaModel): boolean {
     return cita.estado === 'Programada' && (this.esAdmin() || this.esPaciente());
   }
+  etiqueta(estado?: EstadoCita): string {
+    return estado ? ETIQUETAS_ESTADO[estado] : '';
+  }
   puedeMarcarAtendida(cita: CitaModel): boolean {
     return cita.estado === 'Programada'
       && (this.esAdmin() || this.esMedico())
@@ -271,7 +273,7 @@ export class CitasComponent implements OnInit {
       fila.fecha_hora,
       fila.paciente ?? '',
       fila.medico ?? '',
-      fila.estado ? this.etiquetas[fila.estado] : '',
+      this.etiqueta(fila.estado),
       fila.motivo ?? ''
     ]);
     this.srvPrint.print(columnas, filas, 'Listado de citas');
