@@ -107,6 +107,14 @@ export class MedicoComponent implements OnInit {
     this.pageSize.set(evento.pageSize);
     this.srvMedico.paginar(evento.pageIndex * evento.pageSize, evento.pageSize);
   }
+  private mensajeError(error: any, mensaje: string): string {
+    const cuerpo = error?.error;
+    if (typeof cuerpo?.error === 'string') {
+      return cuerpo.error;
+    }
+    const errores = cuerpo?.errors ? Object.values(cuerpo.errors) : [];
+    return errores.length > 0 ? String(errores[0]) : mensaje;
+  }
   private alertar(icono: string, mensaje: string, textoAceptar: string) {
     this.dialog.open(DialogoGeneral, {
       width: '30vw',
@@ -149,7 +157,7 @@ export class MedicoComponent implements OnInit {
           });
         },
         error: (error) => {
-          this.alertar('error', 'No se pudo guardar el médico', ' Aceptar ');
+          this.alertar('error', this.mensajeError(error, 'No se pudo guardar el médico'), ' Aceptar ');
         },
       });
     });
@@ -198,7 +206,7 @@ export class MedicoComponent implements OnInit {
           this.alertar('check', 'Médico eliminado', ' Aceptar ');
         },
         error: (error) => {
-          this.alertar('error', error?.error?.error ?? 'No se pudo eliminar el médico', ' Aceptar ');
+          this.alertar('error', this.mensajeError(error, 'No se pudo eliminar el médico'), ' Aceptar ');
         },
       });
     });
@@ -219,8 +227,8 @@ export class MedicoComponent implements OnInit {
         complete: () => {
           this.alertar('check', 'Contraseña reseteada', ' Aceptar ');
         },
-        error: () => {
-          this.alertar('error', 'No se pudo resetear la contraseña', ' Aceptar ');
+        error: (error) => {
+          this.alertar('error', this.mensajeError(error, 'No se pudo resetear la contraseña'), ' Aceptar ');
         },
       });
     });

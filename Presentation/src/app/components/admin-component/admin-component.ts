@@ -201,8 +201,8 @@ export class AdminComponent implements OnInit {
         complete: () => {
           this.alertar('check', 'Contraseña reseteada', ' Aceptar ');
         },
-        error: () => {
-          this.alertar('error', 'No se pudo resetear la contraseña', ' Aceptar ');
+        error: (error) => {
+          this.alertar('error', this.mensajeError(error, 'No se pudo resetear la contraseña'), ' Aceptar ');
         },
       });
     });

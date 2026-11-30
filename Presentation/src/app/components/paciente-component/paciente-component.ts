@@ -158,8 +158,8 @@ export class PacienteComponent implements OnInit {
           this.resetearFiltro();
           this.alertar('check', id === undefined ? 'Datos creados' : 'Datos actualizados', ' Aceptar ');
         },
-        error: () => {
-          this.alertar('error', 'No se pudo guardar el paciente', ' Aceptar ');
+        error: (error) => {
+          this.alertar('error', this.mensajeError(error, 'No se pudo guardar el paciente'), ' Aceptar ');
         },
       });
     });
@@ -216,8 +216,8 @@ export class PacienteComponent implements OnInit {
         complete: () => {
           this.alertar('check', 'Contraseña reseteada', ' Aceptar ');
         },
-        error: () => {
-          this.alertar('error', 'No se pudo resetear la contraseña', ' Aceptar ');
+        error: (error) => {
+          this.alertar('error', this.mensajeError(error, 'No se pudo resetear la contraseña'), ' Aceptar ');
         },
       });
     });

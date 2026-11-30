@@ -271,6 +271,20 @@ describe('MedicoComponent', () => {
         }),
       );
     });
+
+    it('si el API rechaza los datos muestra su mensaje', () => {
+      srvMedico.guardar.mockReturnValue(
+        throwError(() => ({ status: 422, error: { errors: { nombre_completo: 'El nombre completo es obligatorio y debe tener entre 11 y 150 caracteres, solo letras y espacios.' } } })),
+      );
+      cerrarDialogoCon(medicoForm);
+
+      component.onCreate();
+
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'error', texto: 'El nombre completo es obligatorio y debe tener entre 11 y 150 caracteres, solo letras y espacios.' }) }),
+      );
+    });
   });
 
   describe('ver detalle', () => {
