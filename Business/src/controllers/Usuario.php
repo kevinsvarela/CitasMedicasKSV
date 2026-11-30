@@ -15,8 +15,12 @@ class Usuario {
 
     public function changePassword(Request $request, Response $response, array $args): Response {
         try {
-            $data = $this->leerJson($request);
-            if ($data === null) {
+            $request->getBody()->rewind();
+            $body = (string) $request->getBody();
+
+            $data = json_decode($body, true);
+
+            if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
                 return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']], 422);
             }
             $errors = (new PasswordValidator())->validateCambio($data);
@@ -24,9 +28,9 @@ class Usuario {
                 return $this->json($response, ['errors' => $errors], 422);
             }
             $dataService = $this->container->get(DataService::class);
-            $body = json_encode(['actual' => $data['actual'], 'nueva' => $data['nueva']], JSON_THROW_ON_ERROR);
 
-            $upstream = $dataService->patch('usuarios/password/' . $this->usuarioSesion($request), $body);
+            $upstream = $dataService->patch('usuarios/password/' . $this->usuarioSesion($request),
+                json_encode(['actual' => $data['actual'], 'nueva' => $data['nueva']], JSON_THROW_ON_ERROR));
             return $this->proxy($response, $upstream);
 
         } catch (ConnectException){
@@ -38,16 +42,16 @@ class Usuario {
     }
 
     public function resetPassword(Request $request, Response $response, array $args): Response {
-        $id = filter_var($args['id'] ?? null, FILTER_VALIDATE_INT);
-        if ($id === false || $id < 1) {
-            return $this->json($response, ['errors' => ['id' => 'Debe ser un entero positivo.']], 422);
-        }
-        if ($id === $this->usuarioSesion($request)) {
-            return $this->json($response, ['error' => 'Para su propio usuario use la opción Cambiar contraseña.'], 403);
-        }
         try {
-            $data = $this->leerJson($request);
-            if ($data === null) {
+            if ((int) $args['id'] === $this->usuarioSesion($request)) {
+                return $this->json($response, ['error' => 'Para su propio usuario use la opción Cambiar contraseña.'], 403);
+            }
+            $request->getBody()->rewind();
+            $body = (string) $request->getBody();
+
+            $data = json_decode($body, true);
+
+            if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
                 return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']], 422);
             }
             $errors = (new PasswordValidator())->validateReset($data);
@@ -55,9 +59,9 @@ class Usuario {
                 return $this->json($response, ['errors' => $errors], 422);
             }
             $dataService = $this->container->get(DataService::class);
-            $body = json_encode(['nueva' => $data['nueva']], JSON_THROW_ON_ERROR);
 
-            $upstream = $dataService->patch('usuarios/reset-password/' . $id, $body);
+            $upstream = $dataService->patch('usuarios/reset-password/' . rawurlencode($args['id']),
+                json_encode(['nueva' => $data['nueva']], JSON_THROW_ON_ERROR));
             return $this->proxy($response, $upstream);
 
         } catch (ConnectException){
@@ -66,13 +70,6 @@ class Usuario {
         catch (RequestException){
             return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos'], 502);
         }
-    }
-
-    private function leerJson(Request $request): ?array {
-        $request->getBody()->rewind();
-        $data = json_decode((string) $request->getBody(), true);
-
-        return is_array($data) && json_last_error() === JSON_ERROR_NONE ? $data : null;
     }
 
     private function proxy(Response $response, Response $upstream): Response {
