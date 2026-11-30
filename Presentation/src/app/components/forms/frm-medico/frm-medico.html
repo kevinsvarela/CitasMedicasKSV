@@ -3,7 +3,7 @@
 
 <mat-dialog-content>
   <form id="frmMedico" [formRoot]="frmMedico" class="grid gap-4 py-2">
-    <mat-form-field appearance="outline" class="mb-0">
+    <mat-form-field appearance="outline" class="mb-0" floatLabel="always">
       <mat-label>Especialidad</mat-label>
       <select matNativeControl [formField]="frmMedico.especialidad_id">
         <option value="">Seleccione una especialidad</option>
@@ -75,6 +75,8 @@
 
 <mat-divider class="border-2"></mat-divider>
 <mat-dialog-actions align="end">
-  <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
-  <button mat-flat-button color="primary" type="submit" form="frmMedico" [disabled]="frmMedico().invalid()">Guardar</button>
+  <button mat-button type="button" [mat-dialog-close]="false">{{ info ? 'Cerrar' : 'Cancelar' }}</button>
+  @if (!info) {
+    <button mat-flat-button color="primary" type="submit" form="frmMedico" [disabled]="frmMedico().invalid()">Guardar</button>
+  }
 </mat-dialog-actions>

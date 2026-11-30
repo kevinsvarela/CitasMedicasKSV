@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { EspecialidadModel, MedicoCreateInput, MedicoModel } from '../../../shared/models/medico-model';
 import { MedicoService } from '../../../shared/services/medico-service';
-import { form, FormField, FormRoot, maxLength, minLength, required, RootFieldContext, SchemaPath, validate } from '@angular/forms/signals';
+import { disabled, form, FormField, FormRoot, maxLength, minLength, required, RootFieldContext, SchemaPath, validate } from '@angular/forms/signals';
 
 function matchesPattern(
   field: SchemaPath<string>,
@@ -44,6 +44,7 @@ export class FrmMedico implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly data = inject<MedicoDialogData>(MAT_DIALOG_DATA);
   readonly isEditing = this.data.data !== undefined;
+  readonly info = this.data.info === true;
   private readonly srvMedico = inject(MedicoService);
   especialidades = signal<EspecialidadModel[]>([]);
 
@@ -57,6 +58,14 @@ export class FrmMedico implements OnInit {
   });
 
   frmMedico = form(this.objMedico, (s) => {
+    if (this.info) {
+      disabled(s.especialidad_id);
+      disabled(s.nombre_completo);
+      disabled(s.licencia);
+      disabled(s.telefono!);
+      return;
+    }
+
     required(s.especialidad_id, {message: "Especialidad es requerida"});
     validate(s.especialidad_id, (context: RootFieldContext<string>): { kind: string; message: string } | null => {
       const value = context.value();

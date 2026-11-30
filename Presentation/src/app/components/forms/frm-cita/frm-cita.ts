@@ -51,6 +51,8 @@ export class FrmCita implements OnInit {
   medicos = signal<MedicoModel[]>([]);
   pacientes = signal<PacienteModel[]>([]);
   readonly isEditing = this.data.data !== undefined;
+  readonly info = this.data.info === true;
+  readonly cita = this.data.data;
   private readonly fechaOriginal = this.data.data ? this.aFormulario(this.data.data.fecha_hora) : '';
 
   objCita = signal<CitaForm>({
@@ -111,7 +113,9 @@ export class FrmCita implements OnInit {
 
   ngOnInit() : void {
     this.titulo = this.data.title;
-    this.cargarListas();
+    if (!this.info) {
+      this.cargarListas();
+    }
     if (this.data.data) {
       this.objCita.set({
         paciente_id: String(this.data.data.paciente_id),

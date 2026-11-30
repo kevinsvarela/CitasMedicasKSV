@@ -10,6 +10,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { User } from '../../shared/models/user-model';
 import { Roles } from '../../shared/models/roles';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmCita } from '../forms/frm-cita/frm-cita';
 import { CitaCreateInput, CitaModel } from '../../shared/models/cita-model';
 
 function crearCitaServiceFalso() {
@@ -185,6 +186,21 @@ describe('CitasComponent', () => {
       fixture.detectChanges();
 
       expect(iconosFila()).toEqual(['info']);
+    });
+  });
+
+  describe('ver detalle', () => {
+    it('onInfo() abre el formulario en modo solo lectura con los datos de la fila', () => {
+      srvCita.citas.value.set({ data: [cita] });
+      TestBed.tick();
+
+      component.onInfo(1);
+
+      expect(dialogOpen).toHaveBeenCalledWith(
+        FrmCita,
+        expect.objectContaining({ data: { title: 'Detalle de la Cita', data: cita, info: true } }),
+      );
+      expect(srvCita.guardar).not.toHaveBeenCalled();
     });
   });
 

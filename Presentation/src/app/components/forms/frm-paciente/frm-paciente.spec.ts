@@ -126,8 +126,8 @@ describe('FrmPaciente', () => {
     const botones = Array.from(fixture.nativeElement.querySelectorAll('mat-dialog-actions button') as NodeListOf<HTMLButtonElement>)
       .map((b) => b.textContent?.trim());
     expect(component.info).toBe(true);
-    expect(component.frmPaciente.nombre_completo().readonly()).toBe(true);
-    expect(component.frmPaciente.fecha_nacimiento().readonly()).toBe(true);
+    expect(component.frmPaciente.nombre_completo().disabled()).toBe(true);
+    expect(component.frmPaciente.fecha_nacimiento().disabled()).toBe(true);
     expect(botones).toEqual(['Cerrar']);
   });
 });

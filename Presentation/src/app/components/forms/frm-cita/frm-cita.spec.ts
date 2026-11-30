@@ -23,7 +23,7 @@ describe('FrmCita', () => {
   const dialogRef = { close: vi.fn() };
   const srvMedico = { listar: vi.fn(() => of({ data: [{ id: 2, especialidad_id: 1, nombre_completo: 'Luis Médico', licencia: 'LIC-1' }] })) };
   const srvPaciente = { listar: vi.fn(() => of({ data: [{ id: 3, cedula: '701230456', nombre_completo: 'Ana Paciente', fecha_nacimiento: '1995-04-12' }] })) };
-  const dialogData: { title: string; data?: CitaModel } = { title: 'Nueva Cita' };
+  const dialogData: { title: string; data?: CitaModel; info?: boolean } = { title: 'Nueva Cita' };
 
   const crear = async () => {
     fixture = TestBed.createComponent(FrmCita);
@@ -43,6 +43,7 @@ describe('FrmCita', () => {
     srvPaciente.listar.mockClear();
     dialogData.title = 'Nueva Cita';
     dialogData.data = undefined;
+    dialogData.info = false;
 
     await TestBed.configureTestingModule({
       imports: [FrmCita],
@@ -131,6 +132,35 @@ describe('FrmCita', () => {
 
     expect(dialogRef.close).not.toHaveBeenCalled();
     expect(component.frmCita.motivo().errors().map((e) => e.kind)).toContain('maxLength');
+  });
+
+  it('should show the cita details without loading the lists when it is read only', async () => {
+    fixture.destroy();
+    srvMedico.listar.mockClear();
+    srvPaciente.listar.mockClear();
+    dialogData.title = 'Detalle de la Cita';
+    dialogData.info = true;
+    dialogData.data = {
+      id: 1,
+      paciente_id: 3,
+      paciente: 'Ana Paciente',
+      medico_id: 2,
+      medico: 'Luis Médico',
+      especialidad: 'Cardiología',
+      fecha_hora: '2026-12-01 09:30:00',
+      estado: 'Programada',
+      motivo: 'Control',
+    };
+    await crear();
+    fixture.detectChanges();
+
+    const valores = Array.from(fixture.nativeElement.querySelectorAll('input, textarea') as NodeListOf<HTMLInputElement>)
+      .map((campo) => campo.value);
+    expect(valores).toEqual(['Ana Paciente', 'Luis Médico', 'Cardiología', '2026-12-01 09:30:00', 'Programada', 'Control']);
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Cerrar');
+    expect(srvMedico.listar).not.toHaveBeenCalled();
+    expect(srvPaciente.listar).not.toHaveBeenCalled();
   });
 
   it('should prefill the form with the selected cita', () => {

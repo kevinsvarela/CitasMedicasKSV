@@ -173,9 +173,11 @@ export class MedicoComponent implements OnInit {
 
     this.srvMedico.buscarPorId(id);
   }
-  onInfo(medico: number) {
-
-    console.log('Ver cliente:', medico);
+  onInfo(id: number) {
+    const medico = this.dataSource().find((fila) => fila.id === id);
+    if (medico !== undefined) {
+      this.mostrarDialogo('Detalle del Médico', medico, true);
+    }
   }
   onDelete(medico: number) {
     // Implementar la lógica para eliminar el cliente

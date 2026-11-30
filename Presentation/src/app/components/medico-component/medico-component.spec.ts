@@ -181,10 +181,7 @@ describe('MedicoComponent', () => {
       expect(component.objFilter().nombre).toBe('Ana');
     });
 
-    // BUG conocido: en la plantilla, (input)="onFilterChange()" se ejecuta ANTES de que
-    // [formField] actualice objFilter, por lo que el filtro enviado al API va una tecla atrasado
-    // (al escribir "Ana" se filtra por ""). Cuando se corrija, cambiar `it.fails` por `it`.
-    it.fails('escribir en el campo Nombre filtra el listado con el texto actual', () => {
+    it('escribir en el campo Nombre filtra el listado con el texto actual', () => {
       component.toggleFilterPanel();
       fixture.detectChanges();
       srvMedico.filtrar.mockClear();
@@ -192,6 +189,7 @@ describe('MedicoComponent', () => {
       const inputNombre = fixture.nativeElement.querySelector('mat-expansion-panel input') as HTMLInputElement;
       inputNombre.value = 'Ana';
       inputNombre.dispatchEvent(new Event('input'));
+      inputNombre.dispatchEvent(new Event('keyup'));
 
       expect(srvMedico.filtrar).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Ana' }));
     });
@@ -271,6 +269,21 @@ describe('MedicoComponent', () => {
           data: { icono: 'error', texto: 'No se pudo guardar el médico', textoAceptar: ' Aceptar ' },
         }),
       );
+    });
+  });
+
+  describe('ver detalle', () => {
+    it('onInfo() abre el formulario en modo solo lectura con los datos de la fila', () => {
+      srvMedico.medicos.value.set({ data: [medico] });
+      TestBed.tick();
+
+      component.onInfo(1);
+
+      expect(dialogOpen).toHaveBeenCalledWith(
+        FrmMedico,
+        expect.objectContaining({ data: { title: 'Detalle del Médico', data: medico, info: true } }),
+      );
+      expect(srvMedico.guardar).not.toHaveBeenCalled();
     });
   });
 

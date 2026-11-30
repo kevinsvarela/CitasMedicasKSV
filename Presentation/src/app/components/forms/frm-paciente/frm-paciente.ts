@@ -5,7 +5,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { PacienteCreateInput, PacienteModel } from '../../../shared/models/paciente-model';
-import { form, FormField, FormRoot, maxLength, minLength, readonly, required, RootFieldContext, SchemaPath, validate } from '@angular/forms/signals';
+import { disabled, form, FormField, FormRoot, maxLength, minLength, readonly, required, RootFieldContext, SchemaPath, validate } from '@angular/forms/signals';
 
 function matchesPattern(
   field: SchemaPath<string>,
@@ -55,10 +55,10 @@ export class FrmPaciente implements OnInit {
 
   frmPaciente = form(this.objPaciente, (s) => {
     if (this.info) {
-      readonly(s.cedula);
-      readonly(s.nombre_completo);
-      readonly(s.fecha_nacimiento);
-      readonly(s.telefono!);
+      disabled(s.cedula);
+      disabled(s.nombre_completo);
+      disabled(s.fecha_nacimiento);
+      disabled(s.telefono!);
       return;
     }
 

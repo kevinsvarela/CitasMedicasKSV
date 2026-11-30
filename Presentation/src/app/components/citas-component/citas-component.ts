@@ -218,9 +218,11 @@ export class CitasComponent implements OnInit {
 
     this.srvCita.buscarPorId(id);
   }
-  onInfo(cita: number) {
-
-    console.log('Ver cita:', cita);
+  onInfo(id: number) {
+    const cita = this.dataSource().find((fila) => fila.id === id);
+    if (cita !== undefined) {
+      this.mostrarDialogo('Detalle de la Cita', cita, true);
+    }
   }
   onCancel(id: number) {
     this.confirmar('¿Desea cancelar la cita?', () => {
