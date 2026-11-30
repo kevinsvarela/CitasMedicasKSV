@@ -66,6 +66,38 @@ final class PacienteValidatorTest extends TestCase
         ];
     }
 
+    public function testAcceptsAValidUpdate(): void
+    {
+        $patient = $this->validPatient();
+        unset($patient['username'], $patient['password']);
+
+        self::assertSame([], $this->validator->validateUpdate($patient));
+    }
+
+    public function testIgnoresUsernameAndPasswordWhenUpdating(): void
+    {
+        $patient = $this->validPatient();
+        $patient['username'] = '';
+        $patient['password'] = '';
+
+        self::assertSame([], $this->validator->validateUpdate($patient));
+    }
+
+    #[DataProvider('invalidUpdateFieldProvider')]
+    public function testRejectsInvalidFieldsWhenUpdating(string $field, mixed $value): void
+    {
+        self::assertArrayHasKey($field, $this->validator->validateUpdate([$field => $value]));
+    }
+
+    public static function invalidUpdateFieldProvider(): array
+    {
+        return [
+            'invalid full name' => ['nombre_completo', 'Ana'],
+            'invalid birth date' => ['fecha_nacimiento', 'not-a-date'],
+            'phone containing a space instead of a digit' => ['telefono', '2222- 333'],
+        ];
+    }
+
     private function validPatient(): array
     {
         return [

@@ -66,4 +66,24 @@ final class PacienteValidator {
 
         return $errores;
     }
+
+    public function validateUpdate(array $data): array {
+        $errores = [];
+        $reglas = $this->reglas();
+
+        foreach (['nombre_completo', 'fecha_nacimiento', 'telefono'] as $campo) {
+            if (!array_key_exists($campo, $data)) {
+                continue;
+            }
+            $valor = $data[$campo];
+            if ($campo === 'telefono' && ($valor === null || $valor === "")) {
+                continue;
+            }
+            if ($reglas[$campo]['regla']->validate($valor)->hasFailed()) {
+                $errores[$campo] = $reglas[$campo]['mensaje'];
+            }
+        }
+
+        return $errores;
+    }
 }
