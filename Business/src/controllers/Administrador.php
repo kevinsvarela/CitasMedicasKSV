@@ -107,8 +107,7 @@ class Administrador {
 
             $upstream = $dataService->get($path);
             if ($upstream->getStatusCode() !== 200) {
-                return $this->json($response, json_decode((string) $upstream->getBody(), true),
-                    $upstream->getStatusCode());
+                return $this->proxy($response, $upstream);
             }
 
             $administrador = json_decode((string) $upstream->getBody(), true)['data'] ?? [];
@@ -118,8 +117,7 @@ class Administrador {
 
             $upstream = $dataService->delete($path);
 
-            return $this->json($response, json_decode((string) $upstream->getBody(), true),
-                $upstream->getStatusCode() );
+            return $this->proxy($response, $upstream);
 
         } catch (ConnectException){
             return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
