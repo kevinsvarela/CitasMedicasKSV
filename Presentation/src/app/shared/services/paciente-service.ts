@@ -22,18 +22,18 @@ interface RespuestaPaciente {
 export class PacienteService {
   private readonly parametros = signal<ParametrosPaciente | null>(null);
   private readonly pacienteId = signal<number | null>(null);
-  private readonly pagina = signal<{ offset: number; limit: number }>({ offset: 0, limit: 5 });
+  private readonly pagina = signal({ offset: 0, limit: 5 });
   private readonly http = inject(HttpClient);
   
   readonly pacientes = httpResource<RespuestaPacientes>(() => {
     const parametros = this.parametros();
-    const pagina = this.pagina();
+    const { offset, limit } = this.pagina();
     if (parametros === null) {
       return undefined;
     }
 
     return {
-      url:  `${_SERVIDOR}/pacientes/filter/${pagina.offset}/${pagina.limit}`,
+      url:  `${_SERVIDOR}/pacientes/filter/${offset}/${limit}`,
       params: parametros,
     };
   });
@@ -44,6 +44,7 @@ export class PacienteService {
   });
 
   filtrar(parametros: ParametrosPaciente): void {
+    this.pagina.update((p) => ({ ...p, offset: 0 }));
     this.parametros.set({ ...parametros });
   }
 
@@ -51,7 +52,7 @@ export class PacienteService {
     return this.http.get<{ data: PacienteModel[] }>(`${_SERVIDOR}/pacientes`);
   }
 
-  cambiarPagina(offset: number, limit: number): void {
+  paginar(offset: number, limit: number): void {
     this.pagina.set({ offset, limit });
   }
 

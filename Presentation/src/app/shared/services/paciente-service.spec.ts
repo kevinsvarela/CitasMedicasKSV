@@ -95,22 +95,25 @@ describe('PacienteService', () => {
   });
 
   describe('paginación', () => {
-    it('cambiarPagina() pide el offset y el límite indicados', () => {
-      service.filtrar({ nombre: '' });
-      service.cambiarPagina(10, 5);
-      TestBed.tick();
-
-      httpTesting.expectOne((r) => r.url === `${API}/pacientes/filter/10/5`).flush(respuestaLista);
-    });
-
-    it('vuelve a consultar cuando cambia la página sin cambiar el filtro', () => {
-      service.filtrar({ nombre: '' });
+    it('paginar() pide la página indicada conservando el filtro', () => {
+      service.filtrar({ nombre: 'Ana' });
       TestBed.tick();
       httpTesting.expectOne((r) => r.url === `${API}/pacientes/filter/0/5`).flush(respuestaLista);
 
-      service.cambiarPagina(5, 5);
+      service.paginar(10, 10);
       TestBed.tick();
-      httpTesting.expectOne((r) => r.url === `${API}/pacientes/filter/5/5`).flush(respuestaLista);
+
+      const req = httpTesting.expectOne((r) => r.url === `${API}/pacientes/filter/10/10`);
+      expect(req.request.params.get('nombre')).toBe('Ana');
+      req.flush(respuestaLista);
+    });
+
+    it('filtrar() vuelve a la primera página conservando el tamaño de página', () => {
+      service.paginar(10, 10);
+      service.filtrar({ nombre: 'Ana' });
+      TestBed.tick();
+
+      httpTesting.expectOne((r) => r.url === `${API}/pacientes/filter/0/10`).flush(respuestaLista);
     });
   });
 

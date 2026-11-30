@@ -45,10 +45,10 @@ export class PacienteComponent implements OnInit {
   private readonly srvUsuario = inject(UsuarioService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
+  readonly opcionesPagina = [5, 10, 20];
   pageIndex = signal(0);
-  pageSize = 5;
-  readonly pageSizeOptions = [5, 10, 20];
-  readonly total = computed(() => this.srvPaciente.pacientes.value()?.pagination?.total ?? 0);
+  pageSize = signal(5);
+  totalPacientes = computed(() => this.srvPaciente.pacientes.value()?.pagination?.total ?? 0);
 
   objFilter = signal<FilterForm>({
     nombre : '',
@@ -90,15 +90,16 @@ export class PacienteComponent implements OnInit {
   }
   private resetearFiltro() {
     this.filtro = { nombre: '', cedula: '' };
-    this.irAPagina(0);
     this.filtrarPacientes();
   }
-  private irAPagina(pageIndex: number) {
-    this.pageIndex.set(pageIndex);
-    this.srvPaciente.cambiarPagina(pageIndex * this.pageSize, this.pageSize);
-  }
   private filtrarPacientes() {
+    this.pageIndex.set(0);
     this.srvPaciente.filtrar(this.filtro);
+  }
+  onPage(evento: PageEvent) {
+    this.pageIndex.set(evento.pageIndex);
+    this.pageSize.set(evento.pageSize);
+    this.srvPaciente.paginar(evento.pageIndex * evento.pageSize, evento.pageSize);
   }
   private confirmar(mensaje: string, accion: () => void) {
     const dialogRef = this.dialog.open(DialogoGeneral, {
@@ -188,10 +189,7 @@ export class PacienteComponent implements OnInit {
     this.confirmar('¿Desea eliminar el paciente y su usuario? Esta acción no se puede deshacer.', () => {
       this.srvPaciente.eliminar(id).subscribe({
         complete: () => {
-          if (this.dataSource().length === 1 && this.pageIndex() > 0) {
-            this.irAPagina(this.pageIndex() - 1);
-          }
-          this.filtrarPacientes();
+          this.resetearFiltro();
           this.alertar('check', 'Paciente eliminado', ' Aceptar ');
         },
         error: (error) => {
@@ -244,12 +242,7 @@ export class PacienteComponent implements OnInit {
   onFilterChange() {
     this.filtro.nombre = this.objFilter().nombre;
     this.filtro.cedula = this.objFilter().cedula;
-    this.irAPagina(0);
     this.filtrarPacientes();
-  }
-  onPage(event: PageEvent) {
-    this.pageSize = event.pageSize;
-    this.irAPagina(event.pageIndex);
   }
 
   ngOnInit(): void {

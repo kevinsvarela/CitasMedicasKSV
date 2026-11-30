@@ -27,7 +27,7 @@ function crearPacienteServiceFalso() {
       error: signal<unknown>(undefined),
     },
     filtrar: vi.fn(),
-    cambiarPagina: vi.fn(),
+    paginar: vi.fn(),
     buscarPorId: vi.fn(),
     guardar: vi.fn(),
     eliminar: vi.fn(),
@@ -358,34 +358,28 @@ describe('PacienteComponent', () => {
   });
 
   describe('paginación', () => {
-    it('ngOnInit empieza en la primera página de 5', () => {
-      expect(srvPaciente.cambiarPagina).toHaveBeenCalledWith(0, 5);
-      expect(component.pageIndex()).toBe(0);
-    });
-
-    it('el paginador muestra el total que devuelve el API', () => {
+    it('muestra en el paginador el total de pacientes que entrega el servicio', () => {
       srvPaciente.pacientes.value.set({ data: [paciente], pagination: { offset: 0, limit: 5, total: 12 } });
       fixture.detectChanges();
 
-      expect(component.total()).toBe(12);
+      expect(component.totalPacientes()).toBe(12);
       expect(fixture.nativeElement.querySelector('mat-paginator')?.textContent).toContain('12');
     });
 
-    it('onPage() pide la página y el tamaño elegidos', () => {
+    it('onPage() pide al servicio la página seleccionada', () => {
       component.onPage({ pageIndex: 2, pageSize: 10, length: 30 });
 
       expect(component.pageIndex()).toBe(2);
-      expect(srvPaciente.cambiarPagina).toHaveBeenLastCalledWith(20, 10);
+      expect(component.pageSize()).toBe(10);
+      expect(srvPaciente.paginar).toHaveBeenCalledWith(20, 10);
     });
 
-    it('al cambiar el filtro vuelve a la primera página', () => {
-      component.onPage({ pageIndex: 2, pageSize: 5, length: 30 });
-      srvPaciente.cambiarPagina.mockClear();
+    it('filtrar vuelve a la primera página', () => {
+      component.onPage({ pageIndex: 2, pageSize: 10, length: 30 });
 
       component.onFilterChange();
 
       expect(component.pageIndex()).toBe(0);
-      expect(srvPaciente.cambiarPagina).toHaveBeenCalledWith(0, 5);
     });
   });
 
@@ -449,18 +443,6 @@ describe('PacienteComponent', () => {
       );
     });
 
-    it('si se elimina el último paciente de una página vuelve a la anterior', () => {
-      component.onPage({ pageIndex: 1, pageSize: 5, length: 6 });
-      srvPaciente.pacientes.value.set({ data: [paciente] });
-      TestBed.tick();
-      srvPaciente.eliminar.mockReturnValue(of({}));
-      cerrarDialogoCon(true);
-
-      component.onDelete(1);
-
-      expect(component.pageIndex()).toBe(0);
-      expect(srvPaciente.cambiarPagina).toHaveBeenLastCalledWith(0, 5);
-    });
   });
 
   describe('resetear contraseña', () => {

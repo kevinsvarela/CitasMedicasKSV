@@ -77,9 +77,15 @@
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
     </table>
-    <mat-paginator [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize"
-      [pageSizeOptions]="pageSizeOptions" (page)="onPage($event)" showFirstLastButtons
-      aria-label="Seleccionar página de pacientes"></mat-paginator>
+    <mat-paginator
+      [length]="totalPacientes()"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="opcionesPagina"
+      (page)="onPage($event)"
+      showFirstLastButtons
+      aria-label="Seleccionar página de pacientes">
+    </mat-paginator>
 
   </mat-card-content>
 </div>
