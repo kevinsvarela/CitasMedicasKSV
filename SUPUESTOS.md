@@ -36,6 +36,14 @@ Antes de crear o modificar una cita, la capa de negocio consulta las citas del m
 
 El enunciado propone la ruta /api/citas/mis-citas, pero se le agregó la paginación al final (/mis-citas/{offset}/{limit}). Así el médico y el paciente ven sus citas en la misma tabla que el administrador, con paginador y filtros. El sistema sabe de quién son las citas por el usuario que inició sesión.
 
+### Botón para marcar una cita como atendida (RN-05 y CA-3)
+
+Como una cita no se puede marcar como atendida antes de su fecha y hora, el botón para hacerlo solo aparece en las citas programadas cuya hora ya pasó. En las citas futuras no se muestra.
+
+### Estado Atendida (sección 4)
+
+En la base de datos el estado se sigue llamando Completada, como en el script original. En la tabla, el filtro y el detalle de la cita se muestra como Atendida, que es como lo nombra la matriz de permisos.
+
 ## RF-02. Cancelar cita
 
 ### Anticipación mínima para que el paciente cancele (CA-2 y CA-3)
