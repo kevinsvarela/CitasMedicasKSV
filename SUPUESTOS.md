@@ -60,7 +60,7 @@ Al modificar un administrativo solo se cambia el nombre, igual que en médicos, 
 
 ### Ajustes a los endpoints de pacientes (CA-3 y CA-4)
 
-Al revisar los endpoints de pacientes se corrigieron tres cosas. No se verificaba el rol, y ahora solo el administrador puede gestionar pacientes. La consulta de un paciente y el listado no devolvían el usuario asociado, que hace falta para saber de quién son las citas y para resetear la contraseña. La tercera es el mensaje al eliminar un paciente con citas, que se explica a continuación.
+Al revisar los endpoints de pacientes se corrigieron cuatro cosas. No se verificaba el rol, y ahora solo el administrador puede gestionar pacientes. La consulta de un paciente y el listado no devolvían el usuario asociado, que hace falta para saber de quién son las citas y para resetear la contraseña. Al modificar un paciente, la capa de negocio no revisaba los datos; ahora usa las mismas reglas que al crearlo, y lo mismo se hizo en médicos. La cuarta es el mensaje al eliminar un paciente con citas, que se explica a continuación.
 
 ### Eliminar un paciente con citas (CA-5)
 
