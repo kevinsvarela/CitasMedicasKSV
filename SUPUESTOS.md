@@ -28,9 +28,9 @@ Los servidores trabajan con la hora UTC, pero las citas se manejan con la hora d
 
 La regla de no agendar en el pasado solo se revisa cuando se cambia la fecha. Si se modifica otra cosa, como el motivo o el médico, la cita se guarda aunque su fecha ya haya pasado.
 
-### Choque de horario del paciente (RN-02 y RN-03)
+### Choque de horario del médico y del paciente (RN-02 y RN-03)
 
-Al crear una cita, el procedimiento almacenado ya revisaba que el médico no tuviera otra cita programada a esa hora, y al modificarla se revisa en la capa de datos. Para el paciente se agregó la misma revisión al crear y al modificar, sin cambiar el procedimiento. Si ya tiene una cita programada a esa hora, el sistema avisa con un error de conflicto (409).
+Antes de crear o modificar una cita, la capa de negocio consulta las citas del médico y del paciente y revisa que ninguno tenga otra cita programada a esa misma hora. La capa de datos lo vuelve a revisar: para el médico ya lo hacía el procedimiento almacenado, y para el paciente se agregó la misma revisión sin cambiar el procedimiento. Si hay choque, el sistema avisa con un error de conflicto (409).
 
 ### Ruta de mis citas (sección 5.1)
 
@@ -83,6 +83,10 @@ La matriz de permisos dice que el administrador gestiona los médicos y que el m
 ### Especialidades en el formulario de médicos
 
 El formulario de médicos pedía el número de la especialidad. Se agregó una consulta de especialidades para mostrarlas en una lista desplegable.
+
+### Filtros de búsqueda (RF-01, RF-03 y RF-04)
+
+El enunciado pide filtros en las pantallas de citas, pacientes y administrativos, con el mismo comportamiento que el catálogo de médicos. En el proyecto base, el filtro de médicos buscaba sin la última letra escrita. Se corrigió haciendo que la búsqueda se lance al soltar la tecla, cuando el campo ya tiene el texto completo, y se aplicó igual en todos los filtros.
 
 ### Pantalla de Inicio
 
