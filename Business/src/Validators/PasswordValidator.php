@@ -6,7 +6,7 @@ namespace App\Validators;
 use Respect\Validation\ValidatorBuilder as v;
 
 final class PasswordValidator {
-    private function reglaNueva() {
+    private function reglaNueva(): v {
         return v::stringType()->length(v::between(8, 64));
     }
 
