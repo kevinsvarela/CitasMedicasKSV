@@ -176,8 +176,6 @@ class Paciente {
 
             $data = $request->getParsedBody();
             $data = is_array($data) ? $data : [];
-/*             var_dump($data); // Debugging line to inspect the parsed body data
-            die(); // Stop execution for debugging purposes */
 
             if (isset($data['nombre_completo'])) {
                 $fullName = trim((string) $data['nombre_completo']);

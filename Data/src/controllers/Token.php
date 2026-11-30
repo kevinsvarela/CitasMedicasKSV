@@ -32,8 +32,3 @@ class Tokens {
         $user->save();
     }
 }
-       /*  $user->tkRef =  trim((string) ($data['tkRef'] ?? ''));
-        $user->save();
-        return $this->json($response, ['msj' => 'Token refresco modificado'], 200);
-    } 
-}*/ 
