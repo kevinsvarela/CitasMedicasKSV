@@ -50,6 +50,39 @@ final class MedicoValidatorTest extends TestCase
         ];
     }
 
+    public function testAcceptsAValidUpdate(): void
+    {
+        $doctor = $this->validDoctor();
+        unset($doctor['username'], $doctor['password']);
+
+        self::assertSame([], $this->validator->validateUpdate($doctor));
+    }
+
+    public function testIgnoresUsernameAndPasswordWhenUpdating(): void
+    {
+        $doctor = $this->validDoctor();
+        $doctor['username'] = '';
+        $doctor['password'] = '';
+
+        self::assertSame([], $this->validator->validateUpdate($doctor));
+    }
+
+    #[DataProvider('invalidUpdateFieldProvider')]
+    public function testRejectsInvalidFieldsWhenUpdating(string $field, mixed $value): void
+    {
+        self::assertArrayHasKey($field, $this->validator->validateUpdate([$field => $value]));
+    }
+
+    public static function invalidUpdateFieldProvider(): array
+    {
+        return [
+            'non-positive specialty' => ['especialidad_id', 0],
+            'invalid full name' => ['nombre_completo', 'Ana'],
+            'missing license' => ['licencia', ''],
+            'invalid phone format' => ['telefono', '123-4567'],
+        ];
+    }
+
     private function validDoctor(): array
     {
         return [

@@ -62,4 +62,24 @@ final class MedicoValidator {
 
         return $errores;
     }
+
+    public function validateUpdate(array $data): array {
+        $errores = [];
+        $reglas = $this->reglas();
+
+        foreach (['especialidad_id', 'nombre_completo', 'licencia', 'telefono'] as $campo) {
+            if (!array_key_exists($campo, $data)) {
+                continue;
+            }
+            $valor = $data[$campo];
+            if ($campo === 'telefono' && ($valor === null || $valor === "")) {
+                continue;
+            }
+            if ($reglas[$campo]['regla']->validate($valor)->hasFailed()) {
+                $errores[$campo] = $reglas[$campo]['mensaje'];
+            }
+        }
+
+        return $errores;
+    }
 }
