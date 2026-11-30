@@ -178,7 +178,7 @@ describe('PacienteComponent', () => {
       expect(component.objFilter().nombre).toBe('Ana');
     });
 
-    it.fails('escribir en el campo Nombre filtra el listado con el texto actual', () => {
+    it('escribir en el campo Nombre filtra el listado con el texto actual', () => {
       component.toggleFilterPanel();
       fixture.detectChanges();
       srvPaciente.filtrar.mockClear();
@@ -186,6 +186,7 @@ describe('PacienteComponent', () => {
       const inputNombre = fixture.nativeElement.querySelector('mat-expansion-panel input') as HTMLInputElement;
       inputNombre.value = 'Ana';
       inputNombre.dispatchEvent(new Event('input'));
+      inputNombre.dispatchEvent(new Event('keyup'));
 
       expect(srvPaciente.filtrar).toHaveBeenCalledWith(expect.objectContaining({ nombre: 'Ana' }));
     });

@@ -13,14 +13,14 @@
             @if (!esPaciente()) {
               <mat-form-field  class="example-full-width">
                 <mat-label>Paciente</mat-label>
-                <input matInput [formField]="frmFilter.paciente" (input)="onFilterChange();">
+                <input matInput [formField]="frmFilter.paciente" (keyup)="onFilterChange();">
               </mat-form-field>
             }
 
             @if (!esMedico()) {
               <mat-form-field class="example-full-width">
                 <mat-label>Médico</mat-label>
-                <input matInput [formField]="frmFilter.medico" (input)="onFilterChange();">
+                <input matInput [formField]="frmFilter.medico" (keyup)="onFilterChange();">
               </mat-form-field>
             }
 

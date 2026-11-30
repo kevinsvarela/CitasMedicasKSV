@@ -12,7 +12,7 @@
         <mat-panel-description>
             <mat-form-field class="example-full-width">
               <mat-label>Nombre</mat-label>
-              <input matInput [formField]="frmFilter.nombre" (input)="onFilterChange();">
+              <input matInput [formField]="frmFilter.nombre" (keyup)="onFilterChange();">
             </mat-form-field>
         </mat-panel-description>
       </mat-expansion-panel>
