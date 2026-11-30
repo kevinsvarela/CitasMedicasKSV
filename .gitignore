@@ -5,3 +5,4 @@ mysql/
 node_modules/
 
 ca.pem
+**/.env
