@@ -42,10 +42,10 @@ export class AdminComponent implements OnInit {
   private readonly srvUsuario = inject(UsuarioService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
+  readonly opcionesPagina = [5, 10, 20];
   pageIndex = signal(0);
-  pageSize = 5;
-  readonly pageSizeOptions = [5, 10, 20];
-  readonly total = computed(() => this.srvAdministrador.administradores.value()?.pagination?.total ?? 0);
+  pageSize = signal(5);
+  totalAdministradores = computed(() => this.srvAdministrador.administradores.value()?.pagination?.total ?? 0);
 
   objFilter = signal<FilterForm>({
     nombre : ''
@@ -82,15 +82,16 @@ export class AdminComponent implements OnInit {
   }
   private resetearFiltro() {
     this.filtro = { nombre: '' };
-    this.irAPagina(0);
     this.filtrarAdministradores();
   }
   private filtrarAdministradores() {
+    this.pageIndex.set(0);
     this.srvAdministrador.filtrar(this.filtro);
   }
-  private irAPagina(pageIndex: number) {
-    this.pageIndex.set(pageIndex);
-    this.srvAdministrador.cambiarPagina(pageIndex * this.pageSize, this.pageSize);
+  onPage(evento: PageEvent) {
+    this.pageIndex.set(evento.pageIndex);
+    this.pageSize.set(evento.pageSize);
+    this.srvAdministrador.paginar(evento.pageIndex * evento.pageSize, evento.pageSize);
   }
   private alertar(icono: string, mensaje: string, textoAceptar: string) {
     this.dialog.open(DialogoGeneral, {
@@ -173,10 +174,7 @@ export class AdminComponent implements OnInit {
       }
       this.srvAdministrador.eliminar(id).subscribe({
         complete: () => {
-          if (this.dataSource().length === 1 && this.pageIndex() > 0) {
-            this.irAPagina(this.pageIndex() - 1);
-          }
-          this.filtrarAdministradores();
+          this.resetearFiltro();
           this.alertar('check', 'Administrativo eliminado', ' Aceptar ');
         },
         error: (error) => {
@@ -216,12 +214,7 @@ export class AdminComponent implements OnInit {
   }
   onFilterChange() {
     this.filtro.nombre = this.objFilter().nombre;
-    this.irAPagina(0);
     this.filtrarAdministradores();
-  }
-  onPage(event: PageEvent) {
-    this.pageSize = event.pageSize;
-    this.irAPagina(event.pageIndex);
   }
 
   ngOnInit(): void {

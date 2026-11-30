@@ -21,19 +21,19 @@ interface RespuestaAdministrador {
 @Injectable({ providedIn: 'root' })
 export class AdministradorService {
   private readonly parametros = signal<ParametrosAdministrador | null>(null);
-  private readonly pagina = signal<{ offset: number; limit: number }>({ offset: 0, limit: 5 });
+  private readonly pagina = signal({ offset: 0, limit: 5 });
   private readonly administradorId = signal<number | null>(null);
   private readonly http = inject(HttpClient);
 
   readonly administradores = httpResource<RespuestaAdministradores>(() => {
     const parametros = this.parametros();
-    const pagina = this.pagina();
+    const { offset, limit } = this.pagina();
     if (parametros === null) {
       return undefined;
     }
 
     return {
-      url:  `${_SERVIDOR}/administradores/filter/${pagina.offset}/${pagina.limit}`,
+      url:  `${_SERVIDOR}/administradores/filter/${offset}/${limit}`,
       params: parametros,
     };
   });
@@ -44,10 +44,11 @@ export class AdministradorService {
   });
 
   filtrar(parametros: ParametrosAdministrador): void {
+    this.pagina.update((p) => ({ ...p, offset: 0 }));
     this.parametros.set({ ...parametros });
   }
 
-  cambiarPagina(offset: number, limit: number): void {
+  paginar(offset: number, limit: number): void {
     this.pagina.set({ offset, limit });
   }
 

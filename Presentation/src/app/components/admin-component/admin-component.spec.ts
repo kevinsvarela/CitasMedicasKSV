@@ -27,7 +27,7 @@ function crearAdministradorServiceFalso() {
       reload: vi.fn(),
     },
     filtrar: vi.fn(),
-    cambiarPagina: vi.fn(),
+    paginar: vi.fn(),
     buscarPorId: vi.fn(),
     guardar: vi.fn(),
     eliminar: vi.fn(),
@@ -76,8 +76,7 @@ describe('AdminComponent', () => {
   });
 
   describe('listado, filtro y paginación', () => {
-    it('ngOnInit pide la primera página con el filtro vacío', () => {
-      expect(srvAdministrador.cambiarPagina).toHaveBeenCalledWith(0, 5);
+    it('ngOnInit pide el listado con el filtro vacío', () => {
       expect(srvAdministrador.filtrar).toHaveBeenCalledWith({ nombre: '' });
     });
 
@@ -89,25 +88,25 @@ describe('AdminComponent', () => {
       expect(filas.length).toBe(2);
       expect(filas[1].textContent).toContain('Luis Admin');
       expect(filas[1].textContent).toContain('admin002');
-      expect(component.total()).toBe(2);
+      expect(component.totalAdministradores()).toBe(2);
     });
 
     it('onFilterChange() filtra por nombre y vuelve a la primera página', () => {
       component.onPage({ pageIndex: 2, pageSize: 5, length: 20 });
-      srvAdministrador.cambiarPagina.mockClear();
       component.objFilter.set({ nombre: 'Luis' });
 
       component.onFilterChange();
 
       expect(srvAdministrador.filtrar).toHaveBeenLastCalledWith({ nombre: 'Luis' });
-      expect(srvAdministrador.cambiarPagina).toHaveBeenCalledWith(0, 5);
+      expect(component.pageIndex()).toBe(0);
     });
 
-    it('onPage() pide la página y el tamaño elegidos', () => {
+    it('onPage() pide al servicio la página seleccionada', () => {
       component.onPage({ pageIndex: 1, pageSize: 10, length: 30 });
 
       expect(component.pageIndex()).toBe(1);
-      expect(srvAdministrador.cambiarPagina).toHaveBeenLastCalledWith(10, 10);
+      expect(component.pageSize()).toBe(10);
+      expect(srvAdministrador.paginar).toHaveBeenCalledWith(10, 10);
     });
 
     it('onFilterClose() reinicia el filtro y cierra el panel', () => {
