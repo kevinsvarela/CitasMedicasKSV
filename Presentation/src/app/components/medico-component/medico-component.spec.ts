@@ -30,6 +30,7 @@ function crearMedicoServiceFalso() {
     filtrar: vi.fn(),
     buscarPorId: vi.fn(),
     guardar: vi.fn(),
+    eliminar: vi.fn(),
   };
 }
 
@@ -358,6 +359,64 @@ describe('MedicoComponent', () => {
       expect(consoleError).toHaveBeenCalledWith('No se pudo buscar el médico con ID 99:', expect.any(Error));
       expect(alerta).toHaveBeenCalledWith('No se pudo cargar el médico');
       expect(dialogOpen).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('eliminar', () => {
+    it('onDelete() pide confirmación, elimina y refresca el listado', () => {
+      srvMedico.eliminar.mockReturnValue(of({}));
+      srvMedico.filtrar.mockClear();
+      cerrarDialogoCon(true);
+
+      component.onDelete(1);
+
+      expect(dialogOpen).toHaveBeenNthCalledWith(
+        1,
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ textoAceptar: ' Sí ', textoCancelar: ' No ' }) }),
+      );
+      expect(srvMedico.eliminar).toHaveBeenCalledWith(1);
+      expect(srvMedico.filtrar).toHaveBeenCalledWith(filtroVacio);
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({ data: expect.objectContaining({ icono: 'check', texto: 'Médico eliminado' }) }),
+      );
+    });
+
+    it('onDelete() no elimina si el usuario no confirma', () => {
+      cerrarDialogoCon('');
+
+      component.onDelete(1);
+
+      expect(srvMedico.eliminar).not.toHaveBeenCalled();
+    });
+
+    it('muestra el mensaje del API cuando el médico tiene citas (409)', () => {
+      srvMedico.eliminar.mockReturnValue(
+        throwError(() => ({ status: 409, error: { error: 'No se puede eliminar al médico porque tiene citas asignadas' } })),
+      );
+      cerrarDialogoCon(true);
+
+      component.onDelete(1);
+
+      expect(dialogOpen).toHaveBeenLastCalledWith(
+        DialogoGeneral,
+        expect.objectContaining({
+          data: expect.objectContaining({ icono: 'error', texto: 'No se puede eliminar al médico porque tiene citas asignadas' }),
+        }),
+      );
+    });
+
+    it('el botón eliminar de una fila llama a onDelete() con el id del médico', () => {
+      const onDelete = vi.spyOn(component, 'onDelete');
+      srvMedico.medicos.value.set({ data: [medico] });
+      fixture.detectChanges();
+
+      const botonEliminar = Array.from(fixture.nativeElement.querySelectorAll('tbody button') as NodeListOf<HTMLButtonElement>)
+        .find((b) => b.textContent?.includes('delete'));
+      botonEliminar?.click();
+
+      expect(onDelete).toHaveBeenCalledWith(1);
     });
   });
 

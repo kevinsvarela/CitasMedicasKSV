@@ -179,9 +179,32 @@ export class MedicoComponent implements OnInit {
       this.mostrarDialogo('Detalle del Médico', medico, true);
     }
   }
-  onDelete(medico: number) {
-    // Implementar la lógica para eliminar el cliente
-    console.log('Eliminar cliente:', medico);
+  onDelete(id: number) {
+    const dialogRef = this.dialog.open(DialogoGeneral, {
+      width: '30vw',
+      maxWidth: '20rem',
+      data: {
+        icono: 'help',
+        texto: '¿Desea eliminar el médico y su usuario? Esta acción no se puede deshacer.',
+        textoAceptar: ' Sí ',
+        textoCancelar: ' No '
+      }
+    });
+    dialogRef.afterClosed().subscribe((aceptado) => {
+      if (aceptado !== true) {
+        return;
+      }
+
+      this.srvMedico.eliminar(id).subscribe({
+        complete: () => {
+          this.resetearFiltro();
+          this.alertar('check', 'Médico eliminado', ' Aceptar ');
+        },
+        error: (error) => {
+          this.alertar('error', error?.error?.error ?? 'No se pudo eliminar el médico', ' Aceptar ');
+        },
+      });
+    });
   }
   onResetPassw(medico: MedicoModel) {
     const dialogRef = this.dialog.open<FrmResetPassword, unknown, string | false | undefined>(FrmResetPassword, {
