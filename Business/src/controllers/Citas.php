@@ -197,20 +197,23 @@ final class Citas
         }
 
         try {
+            $cita = $this->findCita($id);
+            if ($cita === null) {
+                return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
+            }
+
             if ($session['rol_id'] !== self::ROL_ADMIN) {
-                $cita = $this->findCita($id);
-                if ($cita === null) {
-                    return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
-                }
                 if (!$this->canAccess($session, $cita)) {
                     return $this->forbidden($response);
                 }
 
                 $horasMinimas = $this->container->get('config')->horas_min_cancelacion;
                 $errors = $validator->validateCancelacion($cita, $horasMinimas);
-                if ($errors !== []) {
-                    return $this->json($response, ['errors' => $errors], 409);
-                }
+            } else {
+                $errors = $validator->validateCambioEstado($cita, 'Cancelada');
+            }
+            if ($errors !== []) {
+                return $this->json($response, ['errors' => $errors], 409);
             }
 
             $upstream = $this->container->get(DataService::class)->patch('citas/cancel/' . rawurlencode((string) $id), '{}');
