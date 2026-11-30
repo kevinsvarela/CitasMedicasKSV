@@ -108,14 +108,25 @@ final class Citas
             return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido.']], 422);
         }
 
-        $errors = (new CitasValidator())->validateCreate($data);
+        $validator = new CitasValidator();
+        $errors = $validator->validateCreate($data);
         if ($errors !== []) {
             return $this->json($response, ['errors' => $errors], 422);
         }
 
-        $body = json_encode($this->normalize($data), JSON_THROW_ON_ERROR);
+        $data = $this->normalize($data);
 
         try {
+            $errors = $validator->validateAgenda(
+                $this->findCitas('citas/medico/', $data['medico_id']),
+                $this->findCitas('citas/paciente/', $data['paciente_id']),
+                $data['fecha_hora']
+            );
+            if ($errors !== []) {
+                return $this->json($response, ['errors' => $errors], 409);
+            }
+
+            $body = json_encode($data, JSON_THROW_ON_ERROR);
             $upstream = $this->container->get(DataService::class)->post('citas', $body);
             return $this->proxyResponse($response, $upstream);
         } catch (ConnectException) {
@@ -153,7 +164,18 @@ final class Citas
             if ($errors !== []) {
                 return $this->json($response, ['errors' => $errors], 422);
             }
-            $body = json_encode($this->normalize($data), JSON_THROW_ON_ERROR);
+
+            $data = $this->normalize($data);
+            $errors = $validator->validateAgenda(
+                $this->findCitas('citas/medico/', $data['medico_id'] ?? $cita['medico_id']),
+                $this->findCitas('citas/paciente/', $data['paciente_id'] ?? $cita['paciente_id']),
+                $data['fecha_hora'] ?? $cita['fecha_hora'],
+                $id
+            );
+            if ($errors !== []) {
+                return $this->json($response, ['errors' => $errors], 409);
+            }
+            $body = json_encode($data, JSON_THROW_ON_ERROR);
 
             $upstream = $this->container->get(DataService::class)->put('citas/' . rawurlencode((string) $id), $body);
             return $this->proxyResponse($response, $upstream);
@@ -342,6 +364,17 @@ final class Citas
 
         $cita = json_decode((string) $upstream->getBody(), true)['data'] ?? null;
         return is_array($cita) ? $cita : null;
+    }
+
+    private function findCitas(string $path, mixed $id): array
+    {
+        $upstream = $this->container->get(DataService::class)->get($path . rawurlencode((string) $id));
+        if ($upstream->getStatusCode() !== 200) {
+            return [];
+        }
+
+        $citas = json_decode((string) $upstream->getBody(), true)['data'] ?? [];
+        return is_array($citas) ? $citas : [];
     }
 
     private function readBody(Request $request): string
