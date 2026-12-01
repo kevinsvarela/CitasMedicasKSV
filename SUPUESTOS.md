@@ -8,11 +8,11 @@ El script de la base de datos crea estos usuarios para probar cada rol. Las cont
 
 | Usuario | Contraseña | Rol |
 | --- | --- | --- |
-| admin001 | Admin123# | Admin |
-| medico001 | Medico123# | Médico |
-| medico002 | Medico123# | Médico |
-| paciente001 | Paciente12# | Paciente |
-| paciente002 | Paciente12# | Paciente |
+| admin001 | Admin#2026 | Admin |
+| medico001 | Medico#2026 | Médico |
+| medico002 | Medico#2026 | Médico |
+| paciente001 | Paciente#2026 | Paciente |
+| paciente002 | Paciente#2026 | Paciente |
 
 ### Script SQL y datos de prueba
 
@@ -111,3 +111,5 @@ Al proyecto base le faltaban dos cosas para funcionar: la contraseña de la base
 ### Archivos de configuración (sección 6)
 
 Como pide el enunciado, los archivos .env con la configuración no se suben al repositorio. En su lugar hay archivos .env.example con valores de ejemplo. Eso no impide levantar el proyecto, porque Docker arma esa configuración al arrancar. El archivo db_password.txt sí se sube, porque Docker lo necesita para la base de datos y solo tiene una contraseña de desarrollo.
+
+En los primeros commits del repositorio quedaron por error los archivos .env, con llaves y contraseñas de desarrollo que no se usan en ningún servidor. Por si acaso, esos valores se cambiaron: la contraseña de MySQL en db_password.txt y las contraseñas de los usuarios de prueba son nuevas, y la llave de los tokens no se toma de ningún archivo, porque Docker genera una nueva cada vez que arranca la capa de negocio.

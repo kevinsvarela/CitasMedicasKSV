@@ -130,18 +130,18 @@ INSERT INTO especialidades(nombre) VALUES
 ('Pediatría');
 
 -- Datos de prueba (contraseñas sin hash, también documentadas en SUPUESTOS.md):
---   admin001    / Admin123#    (Admin)
---   medico001   / Medico123#   (Médico)
---   medico002   / Medico123#   (Médico)
---   paciente001 / Paciente12#  (Paciente)
---   paciente002 / Paciente12#  (Paciente)
+--   admin001    / Admin#2026    (Admin)
+--   medico001   / Medico#2026   (Médico)
+--   medico002   / Medico#2026   (Médico)
+--   paciente001 / Paciente#2026 (Paciente)
+--   paciente002 / Paciente#2026 (Paciente)
 
 INSERT INTO usuarios(username, password, rol_id, activo) VALUES
-('admin001', '$2y$10$S8s3hoZZpfk5G437pHc9UO2jgzkH/.l26.1SoVRydgmp67drVroby', 1, 1),
-('medico001', '$2y$10$/qVOkx0K5eQH7DUq9Gnt8.nRpsHSSwVYe.Oefr8Yg0QnRwapS5M2m', 2, 1),
-('medico002', '$2y$10$/qVOkx0K5eQH7DUq9Gnt8.nRpsHSSwVYe.Oefr8Yg0QnRwapS5M2m', 2, 1),
-('paciente001', '$2y$10$jrTFUKcAFRD7FWz4RCJPN.jns5FOyDq.gw/3HseCuoo2/R5giMmHS', 3, 1),
-('paciente002', '$2y$10$jrTFUKcAFRD7FWz4RCJPN.jns5FOyDq.gw/3HseCuoo2/R5giMmHS', 3, 1);
+('admin001', '$2y$10$i90maZhl5gs0rBPPZnUSy.ruofMFwwKJfr8JrbsD/tplGnLyr58IW', 1, 1),
+('medico001', '$2y$10$K7nfYG2B3c9MKJKQmNqGCuSwypFK.oZIr.gj4jkHFlnlcF6EJYGL.', 2, 1),
+('medico002', '$2y$10$K7nfYG2B3c9MKJKQmNqGCuSwypFK.oZIr.gj4jkHFlnlcF6EJYGL.', 2, 1),
+('paciente001', '$2y$10$BbkVXBN631fiAi/.N5pUQ.Iri29/YF3MpolBUO6cj4k04pkSrVLr6', 3, 1),
+('paciente002', '$2y$10$BbkVXBN631fiAi/.N5pUQ.Iri29/YF3MpolBUO6cj4k04pkSrVLr6', 3, 1);
 
 INSERT INTO administradores(usuario_id, nombre_completo) VALUES
 (1, 'Administrador General');
