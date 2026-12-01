@@ -56,6 +56,10 @@ El paciente solo puede cancelar si faltan al menos 24 horas para la cita, y si f
 
 Al modificar un administrativo solo se cambia el nombre, igual que en médicos, donde el usuario y la contraseña tampoco se editan. Para crearlo se usan las mismas reglas de usuario y contraseña que para un médico, así que la contraseña lleva mayúscula, minúscula, número y símbolo, aunque el enunciado solo pide 8 caracteres. Tampoco se puede eliminar al último administrativo, para que el sistema no se quede sin administrador.
 
+### Usuario único (CA-4)
+
+El validador de administrativos revisa que el usuario venga y tenga el formato correcto, pero no puede saber si ya existe porque no consulta la base de datos. Esa revisión la hace la capa de datos: si el usuario ya está registrado, responde con un conflicto (409) y el sistema muestra el mensaje.
+
 ## RF-04. Gestión de pacientes
 
 ### Ajustes a los endpoints de pacientes (CA-3 y CA-4)
