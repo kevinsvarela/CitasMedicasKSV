@@ -1,6 +1,9 @@
 -- Tablas del Sistema
 SET NAMES utf8mb4;
 
+CREATE DATABASE IF NOT EXISTS citas_medicas;
+USE citas_medicas;
+
 CREATE TABLE roles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE
@@ -114,8 +117,6 @@ BEGIN
 END //
 
 DELIMITER ;
-
-USE citas_medicas;
 
 INSERT INTO roles(nombre) VALUES ('Admin');
 INSERT INTO roles(nombre) VALUES ('Médico');
