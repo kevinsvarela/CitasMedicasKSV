@@ -11,13 +11,10 @@ use GuzzleHttp\Exception\RequestException;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use App\app\RoleMiddleware;
 
 final class Citas
 {
-    private const ROL_ADMIN = 1;
-    private const ROL_MEDICO = 2;
-    private const ROL_PACIENTE = 3;
-
     public function __construct(private ContainerInterface $container)
     {
     }
@@ -43,7 +40,7 @@ final class Citas
         $params = $request->getQueryParams();
         unset($params['medico_usuario_id'], $params['paciente_usuario_id']);
 
-        if ($session['rol_id'] === self::ROL_MEDICO) {
+        if ($session['rol_id'] === RoleMiddleware::MEDICO) {
             $params['medico_usuario_id'] = $session['usuario_id'];
         } else {
             $params['paciente_usuario_id'] = $session['usuario_id'];
@@ -202,7 +199,7 @@ final class Citas
                 return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
             }
 
-            if ($session['rol_id'] !== self::ROL_ADMIN) {
+            if ($session['rol_id'] !== RoleMiddleware::ADMIN) {
                 if (!$this->canAccess($session, $cita)) {
                     return $this->forbidden($response);
                 }
@@ -246,7 +243,7 @@ final class Citas
             return $this->json($response, ['errors' => $errors], 422);
         }
 
-        if ($session['rol_id'] === self::ROL_MEDICO && $data['estado'] !== 'Completada') {
+        if ($session['rol_id'] === RoleMiddleware::MEDICO && $data['estado'] !== 'Completada') {
             return $this->forbidden($response);
         }
 
@@ -313,7 +310,7 @@ final class Citas
         }
 
         try {
-            if ($session['rol_id'] !== self::ROL_ADMIN && !$this->isOwner($ownerPath, $id, $session['usuario_id'])) {
+            if ($session['rol_id'] !== RoleMiddleware::ADMIN && !$this->isOwner($ownerPath, $id, $session['usuario_id'])) {
                 return $this->forbidden($response);
             }
 
@@ -340,9 +337,9 @@ final class Citas
     private function canAccess(array $session, array $cita): bool
     {
         return match ($session['rol_id']) {
-            self::ROL_ADMIN => true,
-            self::ROL_MEDICO => (int) ($cita['medico_usuario_id'] ?? 0) === $session['usuario_id'],
-            self::ROL_PACIENTE => (int) ($cita['paciente_usuario_id'] ?? 0) === $session['usuario_id'],
+            RoleMiddleware::ADMIN => true,
+            RoleMiddleware::MEDICO => (int) ($cita['medico_usuario_id'] ?? 0) === $session['usuario_id'],
+            RoleMiddleware::PACIENTE => (int) ($cita['paciente_usuario_id'] ?? 0) === $session['usuario_id'],
             default => false,
         };
     }
