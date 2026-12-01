@@ -16,6 +16,17 @@ class Administrador {
     public function read(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
 
+        if (!isset($args['id'])) {
+            $administradores = AdministradorModel::query()
+                ->select(['administradores.id', 'administradores.usuario_id', 'administradores.nombre_completo', 'usuarios.username'])
+                ->join('usuarios', 'administradores.usuario_id', '=', 'usuarios.id')
+                ->orderBy('administradores.nombre_completo')
+                ->get()
+                ->toArray();
+
+            return $this->json($response, ['data' => $administradores], 200);
+        }
+
         $administrador = AdministradorModel::query()
             ->select(['administradores.id', 'administradores.usuario_id', 'administradores.nombre_completo', 'usuarios.username'])
             ->join('usuarios', 'administradores.usuario_id', '=', 'usuarios.id')

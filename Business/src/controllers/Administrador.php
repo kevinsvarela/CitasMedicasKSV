@@ -35,7 +35,8 @@ class Administrador {
     public function read(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
-            $upstream = $dataService->get('administradores/' . rawurlencode($args['id']));
+            $path = isset($args['id']) ? 'administradores/' . rawurlencode($args['id']) : 'administradores';
+            $upstream = $dataService->get($path);
 
             return $this->proxy($response, $upstream);
         } catch (ConnectException){
