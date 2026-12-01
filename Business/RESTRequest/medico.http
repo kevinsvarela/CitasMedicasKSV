@@ -1,6 +1,6 @@
 @host = http://localhost:9090/api
 @uri = {{host}}/medicos
-@token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjaXRhcy1tZWRpY2FzLWJ1c2luZXNzIiwiaWF0IjoxNzk0MTEyNzA3LCJleHAiOjE3OTQxMTYzMDcsInN1YiI6MTMsInVzZXJuYW1lIjoibHVpc3dlc3Q1Iiwicm9sX2lkIjoyfQ.suxr6tyjMtQjyoynnqqYbH_Gc7asyFUJkqda6y3F9ZI
+@token=
 
 GET {{uri}}
 Authorization: Bearer {{token}}
@@ -52,6 +52,6 @@ POST http://localhost:9090/api/auth/refresh-session/13
 Content-Type: application/json
 
 {
-    "tkRef": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjaXRhcy1tZWRpY2FzLWJ1c2luZXNzIiwiaWF0IjoxNzkzOTY1OTkyLCJzdWIiOjEzfQ.xINx00twOGb4XYAsUEoStZq4ZAVuhv8ma4_Kt1bIdO4"
+    "tkRef": ""
 }
 ###

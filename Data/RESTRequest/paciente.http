@@ -1,6 +1,6 @@
 @host = http://localhost:8080/api
 @uri = {{host}}/pacientes
-@token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjaXRhcy1tZWRpY2FzLWJ1c2luZXNzIiwiaWF0IjoxNzkwNzM4OTc0LCJleHAiOjE3OTA3NDI1NzQsInN1YiI6IjEiLCJ1c2VybmFtZSI6Imx1bHV3ZXN0Iiwicm9sX2lkIjoyfQ.pHPKJqCBpiIU_E4GddI3O81Njbpn4SN6pLK-S6kAcZ4
+@token=
 
 GET {{uri}}
 

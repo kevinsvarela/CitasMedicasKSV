@@ -1,7 +1,7 @@
 @host = http://localhost:9090/api
 @uri = {{host}}/citas
 
-@token= eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjaXRhcy1tZWRpY2FzLWJ1c2luZXNzIiwiaWF0IjoxNzkwNzgzODQwLCJleHAiOjE3OTA3ODc0NDAsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImtldmluMTIzIiwicm9sX2lkIjoyfQ.d5MmJ8Ha_qpzPs63bxF2h-97t_r2KEFRU2hlW6syv7s
+@token=
 
 GET {{uri}}/medico/1
 Authorization: Bearer {{token}}
@@ -53,6 +53,6 @@ POST http://localhost:9090/api/auth/login
 Content-Type: application/json
 
 {
-    "username": "kevin123",
-    "password": "germaine123"
+    "username": "admin001",
+    "password": "Admin123#"
 }
